@@ -738,13 +738,14 @@ function isPrem(){return !!(state.prem&&state.prem.until>Date.now());}
 function locked(){return state.lv>0&&!isPrem();}
 function premMsg(t){document.getElementById("amsg").textContent=t;}
 function premStatus(){
+  var on=isPrem();document.getElementById("acode").hidden=on;document.getElementById("abtn").hidden=on;document.querySelector(".act label").hidden=on;
   if(isPrem())premMsg("Premium actif à vie. Merci !");
   else if(state.prem)premMsg("Votre abonnement a expiré. Renouvelez-le pour continuer.");
 }
 document.getElementById("abtn").addEventListener("click",function(){
   var c=document.getElementById("acode").value.trim().toUpperCase();
   if(CODES.indexOf(c)<0){premMsg("Code invalide. Vérifiez le code reçu et réessayez.");return;}
-  state.prem={code:c,until:Date.now()+DAYS*86400000};save();render();premStatus();
+    state.prem={code:c,until:Date.now()+DAYS*86400000};save();document.getElementById("acode").value="";render();premStatus();
 });
 premStatus();
 function supLink(){document.getElementById("sup").href="https://wa.me/"+PAY.wa;}
