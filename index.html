@@ -121,7 +121,7 @@ summary .f{color:var(--muted);font-size:15px}
   <section id="skills"></section>
   <section id="premium">
     <h2>Passer Premium</h2>
-    <p class="price"><b>2 000 FCFA</b> par mois</p>
+    <p class="price"><b>2 000 FCFA</b> une seul fois, accès a vie </p>
     <ul><li>Tous les niveaux : Débutant, Intermédiaire, Avancé</li><li>Toutes les leçons des quatre compétences</li><li>Nouvelles leçons ajoutées régulièrement</li></ul>
     <div class="pm" id="pm"></div>
     <div id="pay"></div>
@@ -139,7 +139,7 @@ summary .f{color:var(--muted);font-size:15px}
     <details style="--c:var(--line)"><summary><span class="n" style="font-size:16px;color:var(--ink)">Mentions légales</span></summary><div class="list">
       <p class="small"><b>Droits d’auteur.</b> Les leçons, textes, exercices et la conception de l’application sont la propriété de Mr BANDÉ. Toute reproduction ou diffusion sans autorisation écrite est interdite. Usage personnel uniquement.</p>
       <p class="small"><b>Confidentialité.</b> La progression et le code d’activation sont enregistrés uniquement sur votre appareil. Les enregistrements audio ne sont pas envoyés. La reconnaissance vocale peut passer par le service vocal de votre téléphone.</p>
-      <p class="small"><b>Abonnement.</b> Le paiement Premium est vérifié manuellement. Conservez votre preuve de paiement.</p>
+      <p class="small"><b>Accès Premium.</b> Paiement unique, vérifié manuellement. Conservez votre preuve de paiement et votre code d’activation : ils vous permettent de retrouver votre accès si vous changez de téléphone.</p>
     </div></details>
     <p class="small">© 2026 ELU Learning. Tous droits réservés.</p>
   </footer>
@@ -200,7 +200,7 @@ function next(){
   el.innerHTML="<b>Niveau terminé.</b> Passez au niveau suivant pour continuer.";
 }
 function skills(){
-  if(locked()){document.getElementById("skills").innerHTML='<div class="lock"><p>Débloquez les niveaux Intermédiaire et Avancé avec Premium : 5 000 FCFA par mois.</p><a class="wa" href="#premium">Voir Premium</a></div>';return;}
+  if(locked()){document.getElementById("skills").innerHTML='<div class="lock"><p>Débloquez les niveaux Intermédiaire et Avancé avec Premium : 2 000 FCFA, une seule fois, accès à vie.</p><a class="wa" href="#premium">Voir Premium</a></div>';return;}
   var d=LV[state.lv].d;
   document.getElementById("skills").innerHTML=SK.map(function(s){
     var n=cnt(s.id),dots="";for(var i=0;i<N(s.id);i++)dots+='<i class="'+(i<n?"on":"")+'"></i>';
@@ -716,7 +716,7 @@ var pm=document.getElementById("pm"),payEl=document.getElementById("pay"),cur=-1
 pm.innerHTML=PAY.methods.map(function(m,i){return '<button type="button" data-m="'+i+'" aria-pressed="false">'+m.n+'</button>';}).join("");
 function waLink(){
   var m=PAY.methods[cur],t=document.getElementById("ptel").value.trim(),x=document.getElementById("ptx").value.trim();
-  var msg="Bonjour, j’ai payé l’abonnement Premium ELU Learning ("+PAY.price+") par "+m.n+". Mon numéro : "+t+". Identifiant de transaction : "+x+".";
+  var msg="Bonjour, j’ai payé l’accès Premium à vie à ELU Learning ("+PAY.price+") par "+m.n+". Mon numéro : "+t+". Identifiant de transaction : "+x+".";
   document.getElementById("wa").href="https://wa.me/"+PAY.wa+"?text="+encodeURIComponent(msg);
 }
 pm.addEventListener("click",function(e){
@@ -733,12 +733,12 @@ payEl.addEventListener("input",waLink);
 /* Verrouillage Premium par code d’activation */
 /* Remplacez ces codes par les vôtres. Retirez un code de la liste une fois utilisé. */
 var CODES=["ELU-2DVH-HS2F","ELU-2FS6-L3PQ","ELU-2K4L-K243","ELU-2SKD-V35J","ELU-2U72-SH6U","ELU-3GQS-UR57","ELU-3YHM-4HRD","ELU-4GUY-3MCW","ELU-4MFF-BMPC","ELU-4S98-YBQE","ELU-4U9H-YGUB","ELU-53EC-K2NF","ELU-5K6D-XBQR","ELU-5VX3-P4G5","ELU-649V-MH5B","ELU-67X9-XDHV","ELU-6A4V-QBPU","ELU-6WQQ-RFQ8","ELU-6YBK-4UJZ","ELU-79MJ-CQD9","ELU-7AKX-5MJE","ELU-7M8U-NWCF","ELU-7NLR-E4KU","ELU-7NS9-UAFV","ELU-7XYH-5G68","ELU-8DY5-X99S","ELU-8QU4-C3TC","ELU-9GV6-RP38","ELU-9KJD-RY4F","ELU-9T7Z-3FND","ELU-9ZTL-4QM3","ELU-A3JT-2T39","ELU-A6HS-66SX","ELU-APLX-LM8Q","ELU-AZEM-W5TA","ELU-BCXL-TB4M","ELU-BH48-NEXH","ELU-BH62-3URN","ELU-BKSB-SGWJ","ELU-C8JS-TGA9","ELU-DLLP-BHJE","ELU-DVQS-5FNA","ELU-DZSP-DN4Y","ELU-EQL5-VGRF","ELU-EUYX-6W3E","ELU-EWN7-HFMN","ELU-EZD4-3YWP","ELU-F9ZV-39ER","ELU-FH9V-R4HB","ELU-FM9S-B39X","ELU-FSPM-FB4S","ELU-FU8S-ESLL","ELU-FVKS-L445","ELU-GA6F-NYC5","ELU-H4HT-8VN5","ELU-HE8S-FZL4","ELU-HGXP-EMEC","ELU-JEKL-VG5Q","ELU-JFZK-9PT6","ELU-JPHQ-3GDK","ELU-KCEN-PWTP","ELU-KEH9-3GSM","ELU-KMCY-ARA6","ELU-KPXB-DFK4","ELU-KRWM-CTCF","ELU-LHXL-WMCA","ELU-MAHN-QQHM","ELU-MS76-HEYS","ELU-NCXD-8NJ6","ELU-NN43-CK89","ELU-P25C-E4A3","ELU-P7UY-JC9M","ELU-PD29-LAGQ","ELU-PJ6D-Q6PA","ELU-PL3F-SCX8","ELU-QVZE-8SRX","ELU-RA4M-EK7T","ELU-RS68-9GUA","ELU-RZDA-FAC8","ELU-SAHV-G6DB","ELU-SE9F-7H3B","ELU-TAB6-U8KK","ELU-TAYQ-Q7ZR","ELU-U2FT-EMHY","ELU-VGGD-SA7W","ELU-WA7S-2MB7","ELU-WBCQ-J9BF","ELU-WK4V-RA5C","ELU-WLY3-UALV","ELU-WZFS-PFBR","ELU-X8DF-4TSE","ELU-X8P3-SBX2","ELU-XHRX-MV6F","ELU-XL36-GRQR","ELU-XUVF-VQPZ","ELU-XVED-8WEZ","ELU-Y5TQ-F6ZH","ELU-YENH-7AP8","ELU-Z927-2TPK","ELU-ZV5R-67QK"];
-var DAYS=30;
+var DAYS=36500/* accès à vie : 100ans*/
 function isPrem(){return !!(state.prem&&state.prem.until>Date.now());}
 function locked(){return state.lv>0&&!isPrem();}
 function premMsg(t){document.getElementById("amsg").textContent=t;}
 function premStatus(){
-  if(isPrem())premMsg("Premium actif jusqu’au "+new Date(state.prem.until).toLocaleDateString("fr-FR")+".");
+  if(isPrem())premMsg("Premium actif à vie. Merci !");
   else if(state.prem)premMsg("Votre abonnement a expiré. Renouvelez-le pour continuer.");
 }
 document.getElementById("abtn").addEventListener("click",function(){
