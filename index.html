@@ -751,6 +751,68 @@ premStatus();
 function supLink(){document.getElementById("sup").href="https://wa.me/"+PAY.wa;}
 supLink();
 render();
+  /* ===== Paiement automatique (Netlify + SasPay) ===== */
+var PAYAPI="https://elu-paiement.netlify.app/.netlify/functions";
+(function(){
+  var oldPm=document.getElementById("pm"),oldPay=document.getElementById("pay");
+  if(!oldPm||!oldPay)return;
+  oldPm.hidden=true;oldPay.hidden=true;
+  var fs="width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 10px";
+  var box=document.createElement("div");box.id="autopay";
+  box.innerHTML=
+   '<p class="small" style="margin:0 0 10px">Payez avec Orange Money ou Moov Money. Votre accès Premium est activé automatiquement après le paiement.</p>'+
+   '<label for="apn" class="small" style="display:block;margin:0">Votre prénom</label><input id="apn" type="text" autocomplete="given-name" style="'+fs+'">'+
+   '<label for="app" class="small" style="display:block;margin:0">Votre numéro (8 chiffres)</label><input id="app" type="tel" inputmode="tel" autocomplete="tel" placeholder="70 12 34 56" style="'+fs+'">'+
+   '<button id="apb" type="button" class="wa" style="border:0;width:100%;font:inherit;font-weight:700;cursor:pointer">Payer 2 000 FCFA</button>'+
+   '<button id="apc" type="button" hidden style="margin-top:10px;width:100%;font:inherit;font-weight:700;padding:12px;border-radius:12px;border:2px solid var(--r);background:transparent;color:var(--ink);cursor:pointer">Vérifier mon paiement</button>'+
+   '<p id="apm" class="small" aria-live="polite"></p>';
+  oldPm.parentNode.insertBefore(box,oldPm);
+
+  var OK="elu-order",apm=document.getElementById("apm"),apb=document.getElementById("apb"),apc=document.getElementById("apc");
+  function msg(t){apm.textContent=t;}
+  function getOrder(){try{return localStorage.getItem(OK)||"";}catch(e){return "";}}
+  function setOrder(v){try{if(v)localStorage.setItem(OK,v);else localStorage.removeItem(OK);}catch(e){}}
+  function refresh(){box.hidden=isPrem();}
+  function activate(){
+    state.prem={code:"AUTO",until:Date.now()+DAYS*86400000};save();setOrder("");
+    render();premStatus();refresh();
+  }
+  function check(){
+    var o=getOrder();if(!o)return Promise.resolve(false);
+    return fetch(PAYAPI+"/status?order="+encodeURIComponent(o)).then(function(r){return r.json();}).then(function(d){
+      if(d&&d.paid){activate();return true;}
+      return false;
+    }).catch(function(){return false;});
+  }
+  function poll(n){
+    msg("Vérification du paiement…");apc.hidden=true;
+    check().then(function(ok){
+      if(ok)return;
+      if(n<36){setTimeout(function(){poll(n+1);},5000);}
+      else{msg("Paiement pas encore confirmé. Si vous avez payé, appuyez sur « Vérifier mon paiement » dans une minute.");apc.hidden=false;}
+    });
+  }
+  apb.addEventListener("click",function(){
+    var tel=document.getElementById("app").value.replace(/\D/g,"");
+    if(!(tel.length===8||(tel.length===11&&tel.indexOf("226")===0))){msg("Entrez les 8 chiffres de votre numéro.");return;}
+    apb.disabled=true;msg("Préparation du paiement…");
+    fetch(PAYAPI+"/pay",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({phone:tel,name:document.getElementById("apn").value})})
+    .then(function(r){return r.json();}).then(function(d){
+      if(d&&d.checkout_url){setOrder(d.order_id);msg("Redirection vers la page de paiement…");location.href=d.checkout_url;}
+      else{apb.disabled=false;msg((d&&d.error)||"Paiement indisponible pour le moment.");}
+    }).catch(function(){apb.disabled=false;msg("Connexion impossible. Vérifiez votre réseau et réessayez.");});
+  });
+  apc.addEventListener("click",function(){poll(0);});
+
+  Array.prototype.forEach.call(document.querySelectorAll(".ft p.small"),function(p){
+    if(p.textContent.indexOf("Accès Premium.")===0)p.innerHTML="<b>Accès Premium.</b> Paiement unique, confirmé automatiquement. Conservez votre preuve de paiement : en cas de changement de téléphone, contactez le support pour retrouver votre accès.";
+  });
+
+  var m=location.search.match(/[?&]order=([0-9a-f-]{36})/i);
+  if(m){setOrder(m[1]);try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}document.getElementById("premium").scrollIntoView();}
+  if(isPrem()){refresh();}
+  else if(getOrder()){poll(0);}
+})();
 </script>
 </body>
 </html>
