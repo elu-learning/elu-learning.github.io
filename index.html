@@ -121,7 +121,7 @@ summary .f{color:var(--muted);font-size:15px}
   <section id="skills"></section>
   <section id="premium">
     <h2>Passer Premium</h2>
-    <p class="price"><b>2 000 FCFA</b> une seul fois, accès a vie </p>
+    <p class="price"><b>10 000 FCFA</b> une seul fois, accès a vie </p>
     <ul><li>Tous les niveaux : Débutant, Intermédiaire, Avancé</li><li>Toutes les leçons des quatre compétences</li><li>Nouvelles leçons ajoutées régulièrement</li></ul>
     <div class="pm" id="pm"></div>
     <div id="pay"></div>
@@ -201,7 +201,7 @@ function next(){
   el.innerHTML="<b>Niveau terminé.</b> Passez au niveau suivant pour continuer.";
 }
 function skills(){
-  if(locked()){document.getElementById("skills").innerHTML='<div class="lock"><p>Débloquez les niveaux Intermédiaire et Avancé avec Premium : 2 000 FCFA, une seule fois, accès à vie.</p><a class="wa" href="#premium">Voir Premium</a></div>';return;}
+  if(locked()){document.getElementById("skills").innerHTML='<div class="lock"><p>Débloquez les niveaux Intermédiaire et Avancé avec Premium : 10 000 FCFA, une seule fois, accès à vie.</p><a class="wa" href="#premium">Voir Premium</a></div>';return;}
   var d=LV[state.lv].d;
   document.getElementById("skills").innerHTML=SK.map(function(s){
     var n=cnt(s.id),dots="";for(var i=0;i<N(s.id);i++)dots+='<i class="'+(i<n?"on":"")+'"></i>';
@@ -792,7 +792,7 @@ var CONTENT={
 })();
 
 /* Premium : paiement mobile money */
-var PAY={wa:"22671853753",price:"2 000 FCFA",methods:[
+var PAY={wa:"22671853753",price:"10 000 FCFA",methods:[
  {n:"Orange Money",num:"22675781979"},
  {n:"Moov Money",num:"22671853753"},
  {n:"Wave",num:"XX XX XX XX XX"}]};
@@ -847,7 +847,7 @@ var PAYAPI="https://elu-paiement.netlify.app/.netlify/functions";
    '<p class="small" style="margin:0 0 10px">Payez avec Orange Money ou Moov Money. Votre accès Premium est activé automatiquement après le paiement.</p>'+
    '<label for="apn" class="small" style="display:block;margin:0">Votre prénom</label><input id="apn" type="text" autocomplete="given-name" style="'+fs+'">'+
    '<label for="app" class="small" style="display:block;margin:0">Votre numéro (8 chiffres)</label><input id="app" type="tel" inputmode="tel" autocomplete="tel" placeholder="70 12 34 56" style="'+fs+'">'+
-   '<button id="apb" type="button" class="wa" style="border:0;width:100%;font:inherit;font-weight:700;cursor:pointer">Payer 2 000 FCFA</button>'+
+   '<button id="apb" type="button" class="wa" style="border:0;width:100%;font:inherit;font-weight:700;cursor:pointer">Payer 10 000 FCFA</button>'+
    '<button id="apc" type="button" hidden style="margin-top:10px;width:100%;font:inherit;font-weight:700;padding:12px;border-radius:12px;border:2px solid var(--r);background:transparent;color:var(--ink);cursor:pointer">Vérifier mon paiement</button>'+
    '<p id="apm" class="small" aria-live="polite"></p>';
   oldPm.parentNode.insertBefore(box,oldPm);
