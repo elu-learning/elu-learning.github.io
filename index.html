@@ -168,8 +168,9 @@ var LV=[
   R:["At the mosque: a charity appeal","At church: a sermon summary","At the cinema: a film review","In the field: a farming cooperative report","In court: a short case report"],
   W:["A professional email: making a request","A strong CV and profile summary","A motivation letter for a scholarship","An argumentative essay: structure","A formal report on a community issue"]}}];
 
-var KEY="elu-progress",state={lv:0,done:{}},open={L:true};
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object"){state.lv=p.lv|0;state.done=p.done||{};state.prem=p.prem||null;}}}catch(e){}
+var KEY="elu-progress",state={lv:0,done:{},scores:{}},open={L:true};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object"){state.lv=p.lv|0;state.done=p.done||{};state.scores=p.scores||{};state.prem=p.prem||null;}}}catch(e){}
+if(!state.scores)state.scores={};
 if(state.lv<0||state.lv>2)state.lv=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 function k(s,i){return state.lv+"."+s+"."+i;}
@@ -205,7 +206,7 @@ function skills(){
   document.getElementById("skills").innerHTML=SK.map(function(s){
     var n=cnt(s.id),dots="";for(var i=0;i<N(s.id);i++)dots+='<i class="'+(i<n?"on":"")+'"></i>';
     var ls=d[s.id].map(function(t,i){var on=state.done[k(s.id,i)];
-      return '<label class="lesson'+(on?" done":"")+'"><input type="checkbox" data-s="'+s.id+'" data-i="'+i+'"'+(on?" checked":"")+'><span>'+t+'</span>'+(((s.id==="L"||s.id==="S")&&state.lv===0&&i===0)||CONTENT[k(s.id,i)]?'<button class="go" type="button" data-l="'+s.id+'" data-k="'+k(s.id,i)+'">Ouvrir</button>':"")+'</label>';}).join("");
+      var savedScore=state.scores[k(s.id,i)];return '<label class="lesson'+(on?" done":"")+'"><input type="checkbox" data-s="'+s.id+'" data-i="'+i+'"'+(on?" checked":"")+'><span>'+t+(savedScore?'<small style="display:block;text-decoration:none;color:var(--muted)">Score enregistré : '+savedScore.correct+'/'+savedScore.total+'</small>':'')+'</span>'+(((s.id==="L"||s.id==="S")&&state.lv===0&&i===0)||CONTENT[k(s.id,i)]?'<button class="go" type="button" data-l="'+s.id+'" data-k="'+k(s.id,i)+'">Ouvrir</button>':"")+'</label>';}).join("");
     return '<details data-s="'+s.id+'" style="--c:var('+s.c+')"'+(open[s.id]?" open":"")+'><summary><span class="n">'+s.en+'</span><span class="f">'+s.fr+" · "+n+"/"+N(s.id)+" leçons"+'</span><span class="dots" aria-hidden="true">'+dots+'</span></summary><div class="list">'+ls+'</div></details>';}).join("");
 }
 function render(){levels();mark();next();skills();}
@@ -231,7 +232,7 @@ function say(rate){
   DLG.forEach(function(l){var u=new SpeechSynthesisUtterance(l[1]);u.lang="en-US";u.rate=rate;u.pitch=l[0]==="Anna"?1.25:0.8;speechSynthesis.speak(u);});
 }
 function openLesson(){
-  ans={};
+  ACT=null;ans={};
   var h='<h2>Greetings and introductions</h2><p>Écoutez le dialogue, puis répondez aux questions.</p>'+
    '<div class="row"><button class="pri" data-a="play">Écouter</button><button data-a="slow">Plus lentement</button><button data-a="stop">Arrêter</button></div><p id="lmsg" class="msg"></p>'+
    '<details style="--c:var(--l)"><summary><span class="n">Voir le texte</span></summary><div class="list tr">'+
@@ -253,7 +254,7 @@ lessonEl.addEventListener("click",function(e){
   else if(a==="rec")startRec();
   else if(a==="recstop")stopRec();
   else if(a==="close")closeLesson();
-  else if(a==="done"){state.done[curKey||("0."+curL+".0")]=1;save();closeLesson();mark();next();skills();}
+  else if(a==="done"){var completedKey=curKey||("0."+curL+".0");state.done[completedKey]=1;if(ACT){var correct=0,total=0;for(var ri in ACT.r){total++;if(ACT.r[ri])correct++;}state.scores[completedKey]={correct:correct,total:total,updated:Date.now()};}save();closeLesson();mark();next();skills();}
   else if(b.classList.contains("opt")){
     var q=+b.dataset.q,o=+b.dataset.o;if(ans[q]!==undefined)return;
     ans[q]=o;
@@ -292,7 +293,7 @@ function startRec(){
 }
 function stopRec(){if(rec&&rec.state==="recording")rec.stop();}
 function openSpeak(){
-  curL="S";curKey=null;
+  ACT=null;curL="S";curKey=null;
   var h='<h2 style="color:var(--s)">Introduce yourself</h2><p>Écoutez chaque phrase, répétez-la, puis enregistrez-vous en vous présentant. Remplacez Awa et Senegal par votre prénom et votre pays.</p><p id="lmsg" class="msg"></p>'+
    SP.map(function(t,i){return '<div class="q"><p>'+t+'</p><div class="row"><button data-a="say" data-i="'+i+'">Écouter</button><button data-a="sayslow" data-i="'+i+'">Lentement</button></div></div>';}).join("")+
    '<div class="row"><button class="pri" data-a="rec">Enregistrer</button><button data-a="recstop">Arrêter</button></div><p id="rmsg" class="msg" aria-live="polite"></p><audio id="pb" controls hidden style="width:100%;margin-top:10px"></audio>'+
@@ -314,6 +315,7 @@ function stepHTML(st,i){
     h+=st.p.map(function(p,j){return '<div class="mrow"><span>'+p[0]+'</span><select id="m'+i+'_'+j+'"><option value="">…</option>'+fr.map(function(f){return '<option>'+f+'</option>';}).join("")+'</select></div>';}).join("")+'<div class="row"><button data-a="achk" data-i="'+i+'">Vérifier</button></div>';
   }
   else if(st.t==="speak")h+='<div class="row"><button class="pri" data-a="amic" data-i="'+i+'">🎤 Répondre</button></div>';
+  else if(st.t==="write")h+='<textarea class="in" id="in'+i+'" rows="7" placeholder="Write your paragraph here…"></textarea><p class="msg">Votre texte est évalué par une grille d’auto-correction : pertinence, organisation, arguments, grammaire et orthographe.</p><div class="row"><button data-a="achk" data-i="'+i+'">Afficher les critères</button></div>';
   else{
     if(st.show)h+='<p class="txt">'+st.show.replace(/\n/g,"<br>")+'</p>';
     h+=(st.t==="fix"?'<textarea class="in" id="in'+i+'" rows="4">'+st.bad+'</textarea>':'<input class="in" id="in'+i+'" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">')+'<div class="row"><button data-a="achk" data-i="'+i+'">Vérifier</button></div>';
@@ -331,6 +333,13 @@ function chkStep(i,b){
   }else if(st.t==="match"){
     ok=st.p.every(function(p,j){return document.getElementById("m"+i+"_"+j).value===p[1];});
     exp=st.p.map(function(p){return p[0]+" = "+p[1];}).join(" ; ");
+  }else if(st.t==="write"){
+    var answer=document.getElementById("in"+i).value.trim();
+    var words=answer?answer.split(/\s+/).length:0;
+    ok=words>=35;
+    fb.className="fb "+(ok?"okt":"bad");
+    fb.textContent=(ok?"Texte enregistré pour auto-évaluation. ":"Continuez à développer votre texte (au moins 35 mots). ")+"Vérifiez : réponse au sujet, introduction, idées développées, exemples, connecteurs, conclusion, grammaire et orthographe. Modèle de critères : "+st.ans;
+    ACT.r[i]=ok;actScore();return;
   }else{
     var v=norm(document.getElementById("in"+i).value);
     ok=v===norm(st.ans)||(!!st.show&&v===norm(st.show.replace("___",st.ans)));
@@ -452,7 +461,7 @@ var CONTENT={
  {t:"mcq",q:"Quelle phrase de CV est la plus efficace ?",o:["Increased sales by 15% in one year.","I was responsible for sales.","Sales were something I did."],a:0},
  {t:"gap",q:"Complétez avec le mot manquant.",show:"Skilled ___ customer relations and sales analysis.",ans:"in"},
  {t:"fix",q:"Corrigez le profil : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"Results-driven assistant marketing with five years experience of in retail",ans:"Results-driven marketing assistant with five years of experience in retail"},
- {t:"fix",q:"Corrigez : les mots sont mal rangés et il manque un mot.",bad:"Seeking position a where I can contribute company to growth",ans:"Seeking a position where I can contribute to company growth"},
+  {t:"fix",q:"Corrigez : les mots sont mal rangés et il manque un mot.",bad:"Seeking position a where I can contribute company to growth",ans:"Seeking a position where I can contribute to company growth"},
  {t:"fix",q:"Corrigez cette réalisation : les mots sont mal rangés.",bad:"Increased sales 15% by in one year",ans:"Increased sales by 15% in one year"}],
 "2.W.2":[
  {t:"info",h:"Comment écrire une lettre de motivation pour une bourse",p:"1. <i>Opening</i> : <i>I am writing to apply for the Excellence Scholarship…</i><br>2. Paragraphe 1 : votre parcours académique<br>3. Paragraphe 2 : pourquoi cette bourse et ce programme<br>4. Paragraphe 3 : vos projets et ce que vous apporterez à votre pays<br>5. <i>Closing</i> : <i>I would welcome the opportunity to discuss my application.</i><br>6. <i>Yours faithfully,</i> ou <i>Yours sincerely,</i> + votre nom"},
@@ -579,7 +588,7 @@ var CONTENT={
  {t:"info",h:"Comment écrire une lettre de motivation",p:"1. <i>Opening</i> : <i>I am writing to apply for the position of…</i><br>2. <i>Body</i> : vos qualités et vos expériences<br>3. <i>Closing</i> : <i>I look forward to hearing from you.</i><br>4. <i>Yours sincerely,</i> + votre nom<br>Commencez par le poste visé et l’endroit où vous avez vu l’offre."},
  {t:"mcq",q:"Quelle phrase ouvre bien une lettre de motivation ?",o:["I am writing to apply for the position of cashier.","Give me the job.","Hello, I need money."],a:0},
  {t:"gap",q:"Complétez avec le mot manquant.",show:"I saw your advertisement ___ the newspaper.",ans:"in"},
- {t:"fix",q:"Corrigez : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"position the for I of am applying cashier",ans:"I am applying for the position of cashier"},
+  {t:"fix",q:"Corrigez : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"position the for I of am applying cashier",ans:"I am applying for the position of cashier"},
  {t:"fix",q:"Corrigez la phrase de fin : il manque un mot.",bad:"I look forward hearing from you",ans:"I look forward to hearing from you"}],
 "1.W.3":[
  {t:"info",h:"Comment écrire un essay d’opinion",p:"1. <i>Introduction</i> : le sujet + votre opinion (<i>In my opinion…</i>)<br>2. <i>Body</i> : deux raisons, chacune avec un exemple (<i>Firstly… Secondly…</i>)<br>3. <i>Conclusion</i> : <i>In conclusion…</i><br>Un paragraphe = une seule idée."},
@@ -706,6 +715,81 @@ var CONTENT={
  {t:"fix",q:"Corrigez : remettez les mots dans l’ordre et ajoutez le mot manquant. (Majuscules et ponctuation non évaluées.)",bad:"like I would have a meeting tomorrow",ans:"I would like to have a meeting tomorrow"},
  {t:"fix",q:"Corrigez la formule finale mal disposée.",bad:"Toure Awa sincerely Yours",ans:"Yours sincerely Awa Toure"}]
 };
+
+/* ===== Extension pédagogique : catalogue complet de 140 leçons =====
+   Génération des leçons complémentaires à partir des thèmes du programme.
+   Le moteur SASPay et les blocs de paiement situés après cette section restent intacts. */
+(function(){
+  var extraTitles={
+    1:{
+      L:["At the bus station: buying a ticket","At the doctor’s: describing symptoms","Weather forecast: planning the day","At the bank: opening an account","A family phone call","School announcement: examination dates","At the pharmacy: asking for advice"],
+      S:["Talk about your family","Describe your home and neighbourhood","Explain your daily routine","Talk about your studies and goals","Make plans for the weekend","Describe a past experience","Give advice to a friend"],
+      R:["A job advertisement","A school notice about examinations","A short news article","A message about a community meeting","A travel blog about Burkina Faso","A health information leaflet","An invitation to a wedding"],
+      W:["Write a personal email","Describe a place you know","Write a short story in the past","Write an invitation","Give advice in a message","Write a short application","Summarise a simple article"]
+    },
+    2:{
+      L:["A radio interview about education","A documentary on climate change","A public debate on social media","A business negotiation","A university lecture: globalisation","A news report on migration","A conference presentation","A discussion about public health","A podcast on entrepreneurship","A political interview","A scientific explanation","A documentary on cultural heritage","A workplace performance review","A community development meeting","A speech on equal opportunities"],
+      S:["Defend an opinion in a debate","Present a project proposal","Explain a complex social issue","Negotiate a professional agreement","Deliver a persuasive speech","Respond to challenging questions","Compare two education systems","Present an environmental solution","Lead a formal meeting","Give a detailed personal account","Make a convincing recommendation","Discuss cultural identity","Handle a difficult interview","Evaluate a development project","Speak about technology and society"],
+      R:["An editorial on education policy","A research abstract on public health","A report on climate adaptation","An opinion article on technology","A literary extract and analysis","A policy brief on youth employment","A critical review of a documentary","A report on local governance","An academic text on migration","A newspaper investigation","A proposal for rural development","An analysis of economic inequality","A speech on cultural heritage","A scientific article on biodiversity","A legal text on citizens’ rights"],
+      W:["Write a persuasive cover letter","Write a detailed project proposal","Write an argumentative essay on education","Write a report on pollution","Write a formal letter of appeal","Write a critical review","Write an executive summary","Write a research introduction","Write a policy recommendation","Write a scholarship personal statement","Write a comparative essay","Write a meeting report","Write a formal complaint and solution","Write a narrative with a clear viewpoint","Write an essay on global citizenship"]
+    }
+  };
+  var vocab={
+    L:["announcement","conversation","speaker","message","detail","information"],
+    S:["in my opinion","for example","I would suggest","the main reason","in addition","as a result"],
+    R:["main idea","evidence","paragraph","author","purpose","conclusion"],
+    W:["introduction","supporting idea","linking word","paragraph","conclusion","draft"]
+  };
+  function esc(x){return String(x).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function sentence(topic,level,skill){
+    var t=topic.toLowerCase();
+    if(level===1) return "Last week, our community organised an activity about "+t+". People shared information, discussed practical problems and suggested useful solutions. The organisers explained the main steps clearly. Everyone had an opportunity to participate. At the end, the group agreed on simple actions and decided to meet again to evaluate the results.";
+    return "The question of "+t+" requires careful consideration. During a recent community forum, participants examined the available evidence, identified the main challenges and compared several possible responses. Some speakers emphasised immediate needs, whereas others insisted on long-term planning. The discussion showed that sustainable progress depends on reliable information, inclusive decision-making and regular evaluation. The final recommendation was to combine practical action with transparent monitoring.";
+  }
+  function makeLesson(level,skill,index,title){
+    var topic=title.split(':')[0], text=sentence(topic,level,skill), words=vocab[skill];
+    var grammar=level===1?"Use the present perfect to connect past experience with the present: <i>We have organised three meetings.</i> Use <i>because</i>, <i>however</i> and <i>therefore</i> to connect ideas.":"Use complex sentences, precise linking devices and cautious language: <i>The evidence suggests that…</i> / <i>Although the plan is ambitious, it remains achievable.</i>";
+    var steps=[];
+    if(skill==="L"){
+      var audio=level===1?"Good morning. We are calling to give you some information about "+topic.toLowerCase()+". The meeting will take place on Friday at nine o’clock. Please arrive ten minutes early and bring your notebook. If you need more information, contact the organiser. Thank you for your attention.":"Good morning, everyone. Today’s briefing examines "+topic.toLowerCase()+". The first point concerns the evidence collected so far. Although the results are encouraging, several difficulties remain. We therefore recommend a coordinated response, clear responsibilities and a review after three months. Please send your questions to the project team before Friday.";
+      steps.push({t:"info",h:"Listening focus",p:"Écoutez l’annonce. Vous pouvez ralentir la lecture et réécouter avant de répondre. <br><b>Objectif :</b> repérer le sujet, les informations précises et l’intention du locuteur.",say:audio});
+      steps.push({t:"mcq",q:"What is the main subject of the recording?",o:[title,"A birthday celebration","A football match"],a:0});
+      steps.push({t:"mcq",q:"When does the meeting / review take place?",o:["On Monday","On Friday","On Sunday"],a:1});
+      steps.push({t:"mcq",q:"What should listeners do?",o:["Ignore the information","Follow the instructions and prepare","Cancel the activity"],a:1});
+      steps.push({t:"dict",q:"Listen and write the sentence.",say:"Please arrive ten minutes early.",ans:"Please arrive ten minutes early"});
+      steps.push({t:"gap",q:"Complete the sentence with the missing word.",show:"Thank you for your ___.",ans:"attention"});
+    } else if(skill==="S"){
+      steps.push({t:"info",h:"Speaking strategy",p:"Préparez une réponse structurée : présentez votre idée, donnez une raison, ajoutez un exemple et terminez par une conclusion. <br><b>Thème :</b> "+esc(title)+".<br><b>Useful expressions:</b> "+words.join(" · ")+"."});
+      var qs=level===1?["What is your experience with this topic?","What are two advantages or difficulties?","What would you recommend and why?"]:["What is the central challenge raised by this topic?","Defend your position with two arguments and an example.","What practical recommendation would you present to decision-makers?"];
+      qs.forEach(function(q,j){steps.push({t:"speak",q:q,kw:j===0?["I","my","experience","have","worked","seen","know"]:j===1?["because","first","second","example","however","important"]:["recommend","should","would","solution","therefore","suggest"],min:1,model:j===0?"I have some experience with this topic, and I think it is important.":j===1?"One advantage is that it helps people. However, there are also some difficulties. For example, it requires time and planning.":"I would recommend a practical solution because it can improve the situation. We should involve the community."});});
+    } else if(skill==="R"){
+      steps.push({t:"info",h:"Reading text",p:"<b>"+esc(title)+"</b><br>"+text+"<br><br><b>Reading tip:</b> identify the topic sentence, underline key information and use context to understand unfamiliar words."});
+      steps.push({t:"mcq",q:"What is the text mainly about?",o:["A discussion and proposed actions related to "+topic.toLowerCase(),"A personal holiday","A sports competition"],a:0});
+      steps.push({t:"mcq",q:"What did participants do?",o:["They avoided the issue","They examined challenges and suggested responses","They cancelled the meeting"],a:1});
+      steps.push({t:"match",q:"Match each expression with its French meaning.",p:[["available evidence","éléments disponibles"],["long-term planning","planification à long terme"],["decision-making","prise de décision"],["reliable information","information fiable"]]});
+      steps.push({t:"mcq",q:"According to the text, sustainable progress requires…",o:["No evaluation","Reliable information and inclusive decisions","Only immediate action"],a:1});
+      steps.push({t:"mcq",q:"Which title best summarises the text?",o:["Working together for practical progress","A day at the beach","A shopping list"],a:0});
+    } else {
+      steps.push({t:"info",h:"Writing focus",p:"<b>"+esc(title)+"</b><br>Organise your writing into a clear introduction, supporting paragraphs and a conclusion. Use linking words such as <i>firstly, moreover, however, because, therefore</i> and <i>finally</i>.<br><br><b>Grammar:</b> "+grammar});
+      steps.push({t:"mcq",q:"Which expression is suitable for introducing a formal point?",o:["I am writing to explain…","Yo! Listen!","Gimme that"],a:0});
+      steps.push({t:"gap",q:"Complete with an appropriate linker.",show:"The plan is useful; ___, it needs more funding.",ans:"however"});
+      steps.push({t:"fix",q:"Put the words in the correct order.",bad:"important is education because it opportunities creates",ans:"Education is important because it creates opportunities"});
+      steps.push({t:"write",q:"Write a short paragraph (80–120 words) on this topic. Include an introduction, two supporting ideas and a conclusion.",ans:"A good paragraph introduces the topic, develops at least two relevant ideas with examples and ends with a clear conclusion. Use appropriate linking words and check grammar and spelling."});
+    }
+    return steps;
+  }
+  [1,2].forEach(function(level){
+    ["L","S","R","W"].forEach(function(skill){
+      var target=level===1?12:20, current=LV[level].d[skill];
+      var titles=extraTitles[level][skill];
+      while(current.length<target){var nextTitle=titles[current.length-5]||("Practice and communication: "+(current.length+1));current.push(nextTitle);}
+      for(var i=5;i<target;i++){
+        var key=level+"."+skill+"."+i;
+        if(!CONTENT[key])CONTENT[key]=makeLesson(level,skill,i,current[i]);
+      }
+    });
+  });
+})();
 
 /* Premium : paiement mobile money */
 var PAY={wa:"22671853753",price:"2 000 FCFA",methods:[
