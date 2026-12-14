@@ -334,7 +334,24 @@ function openSpeak(){
 /* ===== Moteur d’activités (Listening, Speaking, Reading, Writing) ===== */
 function norm(s){return String(s).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();}
 var COL={L:"l",S:"s",R:"r",W:"w"};
+function normalizeActivity(st){
+  var x=Object.assign({},st);
+
+  x.t=x.t||x.type;
+  x.q=x.q||x.question;
+
+  if(x.o===undefined){
+    x.o=x.opts||x.options;
+  }
+
+  if(x.a===undefined && typeof x.ans==="number"){
+    x.a=x.ans;
+  }
+
+  return x;
+}
 function stepHTML(st,i){
+  st=normalizeActivity(st);
   var h='<div class="st">',pl="";
   if(st.say)pl='<div class="row"><button data-a="ahear" data-i="'+i+'">Écouter</button><button data-a="aslow" data-i="'+i+'">Lentement</button></div>';
   if(st.t==="info")return h+(st.h?'<h3>'+st.h+'</h3>':"")+'<p class="txt">'+st.p+'</p>'+pl+'</div>';
@@ -431,7 +448,8 @@ return {
   };
 }
   function chkStep(i,b){
-  var st=ACT.steps[i],fb=document.getElementById("fb"+i),ok=false,exp="";
+  var st=normalizeActivity(ACT.steps[i]),
+fb=document.getElementById("fb"+i),ok=false,exp="";
   if(st.t==="mcq"){
     if(ACT.r[i]!==undefined)return;
     var o=+b.dataset.o;ok=o===st.a;
@@ -486,7 +504,7 @@ function mic(i){
 }
 function openAct(key){
   var c=CONTENT[key],p=key.split("."),sk2=p[1],title=LV[+p[0]].d[sk2][+p[2]];
-  ACT={steps:c,r:{},g:c.filter(function(s){return s.t!=="info";}).length};curKey=key;curL=sk2;
+  ACT={steps:c,r:{},g:c.filter(function(s){return normalizeActivity(s).t!=="info";}).length};curKey=key;curL=sk2;
   var h='<h2 style="color:var(--'+COL[sk2]+')">'+title+'</h2><p id="lmsg" class="msg"></p>'+c.map(stepHTML).join("")+'<p id="scr" class="msg"></p><div class="row"><button class="pri" data-a="done">Terminer la leçon</button><button data-a="close">Fermer</button></div>';
   lessonEl.style.borderLeftColor="var(--"+COL[sk2]+")";lessonEl.innerHTML=h;lessonEl.hidden=false;lessonEl.scrollIntoView({behavior:"smooth",block:"start"});
 }
