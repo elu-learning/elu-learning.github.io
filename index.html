@@ -43,10 +43,9 @@ summary{list-style:none;cursor:pointer;padding:14px 14px;display:grid;grid-templ
 summary::-webkit-details-marker{display:none}
 summary .n{font:800 21px "Bricolage Grotesque",system-ui,sans-serif;color:var(--c)}
 summary .f{color:var(--muted);font-size:15px}
-
 /* Progression des leçons : affichage adaptatif */
 .dots{
-  grid-row:1/3;
+grid-row:1/3;
   grid-column:2;
   display:flex;
   flex-wrap:wrap;
@@ -57,7 +56,6 @@ summary .f{color:var(--muted);font-size:15px}
   max-width:170px;
   min-width:0;
 }
-
 .dots i{
   flex:0 0 12px;
   width:12px;
@@ -65,15 +63,12 @@ summary .f{color:var(--muted);font-size:15px}
   border-radius:50%;
   border:2px solid var(--c);
 }
-
 .dots i.on{
   background:var(--c);
 }
-
 summary{
   grid-template-columns:minmax(0,1fr) minmax(0,170px);
 }
-
 @media(max-width:400px){
   summary{
     grid-template-columns:minmax(0,1fr) minmax(0,48%);
@@ -83,7 +78,6 @@ summary{
     gap:4px;
   }
 }
-  
 .list{padding:0 14px 10px}
 .lesson{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
 .lesson input{width:22px;height:22px;accent-color:var(--c);flex:none;margin:0}
@@ -145,7 +139,7 @@ summary{
 </head>
 <body>
 <main>
-  <div class="logo"><img src="logo.png" alt="ELU – English Language Universe" style="display:block;width:240px;max-width:75%;height:auto;background:#fff;border-radius:14px;padding:6px"></div>
+<div class="logo"><img src="logo.png" alt="ELU – English Language Universe" style="display:block;width:240px;max-width:75%;height:auto;background:#fff;border-radius:14px;padding:6px"></div>
   <section class="hero">
     <svg id="mark" viewBox="0 0 120 120" role="img" aria-label="Progression dans les quatre compétences"></svg>
     <div>
@@ -159,7 +153,7 @@ summary{
   <section id="skills"></section>
   <section id="premium">
     <h2>Passer Premium</h2>
-    <p class="price"><b>10 000 FCFA</b> une seul fois, accès a vie </p>
+    <p class="price"><b>10000 FCFA</b> une seul fois, accès a vie </p>
     <ul><li>Tous les niveaux : Débutant, Intermédiaire, Avancé</li><li>Toutes les leçons des quatre compétences</li><li>Nouvelles leçons ajoutées régulièrement</li></ul>
     <div class="pm" id="pm"></div>
     <div id="pay"></div>
@@ -183,7 +177,7 @@ summary{
   </footer>
 </main>
 <script>
-  // @ts-nocheck
+// @ts-nocheck
 var SK=[
  {id:"L",en:"Listening",fr:"Écouter",c:"--l"},
  {id:"S",en:"Speaking",fr:"Parler",c:"--s"},
@@ -205,7 +199,6 @@ var LV=[
   S:["At the market: negotiate a large order","At the restaurant: handle a complaint","At the police station: give a witness statement","At work: a job interview","Tourism: present your region"],
   R:["At the mosque: a charity appeal","At church: a sermon summary","At the cinema: a film review","In the field: a farming cooperative report","In court: a short case report"],
   W:["A professional email: making a request","A strong CV and profile summary","A motivation letter for a scholarship","An argumentative essay: structure","A formal report on a community issue"]}}];
-
 var KEY="elu-progress",state={lv:0,done:{},scores:{}},open={L:true};
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object"){state.lv=p.lv|0;state.done=p.done||{};state.scores=p.scores||{};state.prem=p.prem||null;}}}catch(e){}
 if(!state.scores)state.scores={};
@@ -214,7 +207,6 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 function k(s,i){return state.lv+"."+s+"."+i;}
 function N(s){return LV[state.lv].d[s].length;}
 function cnt(s){var n=0;for(var i=0;i<N(s);i++)if(state.done[k(s,i)])n++;return n;}
-
 function quad(i,r){var c=60,t=[
  "M60 60L60 "+(c-r)+"A"+r+" "+r+" 0 0 0 "+(c-r)+" 60Z",
  "M60 60L"+(c+r)+" 60A"+r+" "+r+" 0 0 0 60 "+(c-r)+"Z",
@@ -239,14 +231,14 @@ function next(){
   el.innerHTML="<b>Niveau terminé.</b> Passez au niveau suivant pour continuer.";
 }
 function skills(){
-  if(locked()){document.getElementById("skills").innerHTML='<div class="lock"><p>Débloquez les niveaux Intermédiaire et Avancé avec Premium : 10 000 FCFA, une seule fois, accès à vie.</p><a class="wa" href="#premium">Voir Premium</a></div>';return;}
+  if(locked()){document.getElementById("skills").innerHTML='<div class="lock"><p>Débloquez les niveaux Intermédiaire et Avancé avec Premium : 10000 FCFA, une seule fois, accès à vie.</p><a class="wa" href="#premium">Voir Premium</a></div>';return;}
   var d=LV[state.lv].d;
   document.getElementById("skills").innerHTML=SK.map(function(s){
     var n=cnt(s.id),dots="";for(var i=0;i<N(s.id);i++)dots+='<i class="'+(i<n?"on":"")+'"></i>';
     var ls=d[s.id].map(function(t,i){var on=state.done[k(s.id,i)];
       var savedScore=state.scores[k(s.id,i)];return '<label class="lesson'+(on?" done":"")+'"><input type="checkbox" data-s="'+s.id+'" data-i="'+i+'"'+(on?" checked":"")+'><span>'+t+(savedScore?'<small style="display:block;text-decoration:none;color:var(--muted)">Score enregistré : '+savedScore.correct+'/'+savedScore.total+'</small>':'')+'</span>'+(((s.id==="L"||s.id==="S")&&state.lv===0&&i===0)||CONTENT[k(s.id,i)]?'<button class="go" type="button" data-l="'+s.id+'" data-k="'+k(s.id,i)+'">Ouvrir</button>':"")+'</label>';}).join("");
     return '<details data-s="'+s.id+'" style="--c:var('+s.c+')"'+(open[s.id]?" open":"")+'><summary><span class="n">'+s.en+'</span><span class="f">'+s.fr+" · "+n+"/"+N(s.id)+" leçons"+'</span><span class="dots" aria-hidden="true">'+dots+'</span></summary><div class="list">'+ls+'</div></details>';}).join("");
-}
+ }
 function render(){levels();mark();next();skills();}
 document.getElementById("levels").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;state.lv=+b.dataset.i;save();render();});
@@ -353,7 +345,7 @@ function stepHTML(st,i){
     h+=st.p.map(function(p,j){return '<div class="mrow"><span>'+p[0]+'</span><select id="m'+i+'_'+j+'"><option value="">…</option>'+fr.map(function(f){return '<option>'+f+'</option>';}).join("")+'</select></div>';}).join("")+'<div class="row"><button data-a="achk" data-i="'+i+'">Vérifier</button></div>';
   }
   else if(st.t==="speak")h+='<div class="row"><button class="pri" data-a="amic" data-i="'+i+'">🎤 Répondre</button></div>';
-  else if(st.t==="write")h+='<textarea class="in" id="in'+i+'" rows="7" placeholder="Write your paragraph here…"></textarea><p class="msg">Votre texte est évalué par une grille d’auto-correction : pertinence, organisation, arguments, grammaire et orthographe.</p><div class="row"><button data-a="achk" data-i="'+i+'">Afficher les critères</button></div>';
+else if(st.t==="write")h+='<textarea class="in" id="in'+i+'" rows="7" placeholder="Write your text here..."></textarea><div class="row"><button class="pri" data-a="achk" data-i="'+i+'">Submit my writing</button></div><p class="fb" id="fb'+i+'"></p>';
   else{
     if(st.show)h+='<p class="txt">'+st.show.replace(/\n/g,"<br>")+'</p>';
     h+=(st.t==="fix"?'<textarea class="in" id="in'+i+'" rows="4">'+st.bad+'</textarea>':'<input class="in" id="in'+i+'" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">')+'<div class="row"><button data-a="achk" data-i="'+i+'">Vérifier</button></div>';
@@ -361,7 +353,84 @@ function stepHTML(st,i){
   return h+'<p class="fb" id="fb'+i+'" aria-live="polite"></p></div>';
 }
 function actScore(){var n=0;for(var q in ACT.r)if(ACT.r[q])n++;document.getElementById("scr").textContent="Score : "+n+"/"+ACT.g;}
-function chkStep(i,b){
+function correctWriting(text){
+  var remarks=[],score=20;
+  var words=text.trim().split(/\s+/).filter(Boolean);
+  var sentences=text.split(/[.!?]+/).filter(function(s){return s.trim().length>0;});
+  if(words.length<35){
+    remarks.push("Your text is too short. Develop your ideas.");
+    score-=5;
+  }else{
+    remarks.push("Good: your text has an acceptable length.");
+  }
+  if(text && /^[a-z]/.test(text.trim())){
+    remarks.push("Start your text with a capital letter.");
+    score-=2;
+  }
+  if(text && !/[.!?]$/.test(text.trim())){
+    remarks.push("Add a final punctuation mark.");
+    score-=2;
+  }
+  if(sentences.length<3){
+    remarks.push("Use at least three complete sentences.");
+    score-=3;
+  }
+  if(/\bi am agree\b/i.test(text)){
+    remarks.push('Correction: write "I agree", not "I am agree".');
+    score-=2;
+  }
+  if(/\bhe go to\b/i.test(text)){
+    remarks.push('Correction: write "he goes to".');
+    score-=2;
+  }
+  if(/\bshe go to\b/i.test(text)){
+    remarks.push('Correction: write "she goes to".');
+    score-=2;
+  }
+  if(/\bi has\b/i.test(text)){
+    remarks.push('Correction: write "I have", not "I has".');
+    score-=2;
+  }
+  if(/\bpeople is\b/i.test(text)){
+    remarks.push('Correction: write "people are".');
+    score-=2;
+  }
+var extraRules=[
+    [/\bhe have\b/i,"Use 'he has' instead of 'he have'."],
+    [/\bshe have\b/i,"Use 'she has' instead of 'she have'."],
+    [/\bthey is\b/i,"Use 'they are' instead of 'they is'."],
+    [/\bwe was\b/i,"Use 'we were' instead of 'we was'."],
+    [/\bi didn't went\b/i,"Use 'I didn't go' instead of 'I didn't went'."],
+    [/\bthere is many\b/i,"Use 'there are many' instead of 'there is many'."],
+    [/\bmore better\b/i,"Use 'better' instead of 'more better'."],
+    [/\bmuch people\b/i,"Use 'many people' instead of 'much people'."],
+    [/\ban informations?\b/i,"Use 'some information' or 'a piece of information'."],
+    [/\bdiscuss about\b/i,"Use 'discuss' without 'about'."]
+  ];
+  extraRules.forEach(function(rule){
+    if(rule[0].test(text)){
+      remarks.push(rule[1]);
+      score-=1;
+    }
+  });
+  if(!/\b(firstly|first|to begin with|first of all)\b/i.test(text)){
+    remarks.push("Try to introduce your first idea with a linking expression such as 'Firstly'.");
+    score-=1;
+  }
+  if(!/\b(because|for example|for instance|such as)\b/i.test(text)){
+    remarks.push("Develop your ideas with reasons or examples.");
+    score-=1;
+  }
+  if(words.length>=80 && !/\n\s*\n/.test(text)){
+    remarks.push("Consider dividing your text into clear paragraphs.");
+  }
+return {
+    score:Math.max(0,score),
+    words:words.length,
+    remarks:remarks
+  };
+}
+  function chkStep(i,b){
   var st=ACT.steps[i],fb=document.getElementById("fb"+i),ok=false,exp="";
   if(st.t==="mcq"){
     if(ACT.r[i]!==undefined)return;
@@ -371,18 +440,32 @@ function chkStep(i,b){
   }else if(st.t==="match"){
     ok=st.p.every(function(p,j){return document.getElementById("m"+i+"_"+j).value===p[1];});
     exp=st.p.map(function(p){return p[0]+" = "+p[1];}).join(" ; ");
-  }else if(st.t==="write"){
-    var answer=document.getElementById("in"+i).value.trim();
-    var words=answer?answer.split(/\s+/).length:0;
-    ok=words>=35;
-    fb.className="fb "+(ok?"okt":"bad");
-    fb.textContent=(ok?"Texte enregistré pour auto-évaluation. ":"Continuez à développer votre texte (au moins 35 mots). ")+"Vérifiez : réponse au sujet, introduction, idées développées, exemples, connecteurs, conclusion, grammaire et orthographe. Modèle de critères : "+st.ans;
-    ACT.r[i]=ok;actScore();return;
+}else if(st.t==="write"){
+  var answer=document.getElementById("in"+i).value.trim();
+  if(!answer){
+    fb.className="fb bad";
+    fb.textContent="Please write your text before submitting.";
+    return;
+  }
+  var result=correctWriting(answer);
+  fb.className="fb "+(result.score>=12?"okt":"bad");
+fb.innerHTML=
+  "<h3>ELU WRITING REPORT</h3>"+
+  "<p><b>Writing score:</b> "+result.score+"/20</p>"+
+  "<p><b>Word count:</b> "+result.words+"</p>"+
+  "<hr><b>Errors and suggestions:</b><ul>"+
+  result.remarks.map(function(r){
+    return "<li>"+r+"</li>";
+  }).join("")+
+  "</ul><p>Keep practising to improve your English!</p>";
+  ACT.r[i]=result.score>=12;
+  actScore();
+  return;
   }else{
     var v=norm(document.getElementById("in"+i).value);
     ok=v===norm(st.ans)||(!!st.show&&v===norm(st.show.replace("___",st.ans)));
     exp=st.ans;
-  }
+    }
   ACT.r[i]=ok;
   fb.className="fb "+(ok?"okt":"bad");
   fb.textContent=ok?"✔ Correct !":"✘ Pas tout à fait."+(exp?" Réponse attendue : "+exp:"");
@@ -415,7 +498,6 @@ lessonEl.addEventListener("click",function(e){
   else if(a==="amic")mic(i);
   else if(a==="achk")chkStep(i,b);
 });
-
 /* ===== CONTENU DES LEÇONS =====
    Clé = niveau.compétence.numéro (niveau 1 = B, 2 = C ; numéro à partir de 0).
    Exemple : "1.L.0" = niveau B, Listening, 1re leçon.
@@ -436,27 +518,34 @@ var CONTENT={
  {t:"match",q:"Reliez chaque mot anglais à son sens en français.",p:[["market","marché"],["bag","sac"],["mother","mère"],["mango","mangue"]]},
  {t:"mcq",q:"Que donne Moussa à la jeune femme ?",o:["Une mangue","De l’argent","Un sac"],a:0},
  {t:"mcq",q:"Pourquoi Moussa veut-il son téléphone ?",o:["Pour appeler sa mère","Pour prendre une photo","Pour écouter de la musique"],a:0}],
+
 "0.W.0":[
- {t:"info",h:"Comment remplir un formulaire",p:"Un formulaire demande des informations simples :<br><i>First name</i> = prénom<br><i>Last name</i> = nom de famille<br><i>Date of birth</i> = date de naissance<br><i>Address</i> = adresse<br><i>Phone number</i> = numéro de téléphone<br>Écrivez en lettres capitales si le formulaire le demande."},
- {t:"mcq",q:"Que veut dire « Date of birth » ?",o:["Date de naissance","Date de départ","Date d’arrivée"],a:0},
- {t:"match",q:"Reliez chaque mot anglais à son sens en français.",p:[["first name","prénom"],["last name","nom de famille"],["address","adresse"],["phone number","numéro de téléphone"]]},
- {t:"gap",q:"Complétez avec le mot manquant.",show:"Date of ___: 12 May 2005",ans:"birth"},
- {t:"fix",q:"Corrigez : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"my name Awa is Toure",ans:"My name is Awa Toure"},
- {t:"fix",q:"Corrigez : les mots sont mal rangés.",bad:"I am years twenty old",ans:"I am twenty years old"}],
+ {t:"info",h:"How to complete a form",p:"A form asks for personal information:<br><i>First name</i> = prénom<br><i>Last name</i> = nom de famille<br><i>Date of birth</i> = date de naissance<br><i>Address</i> = adresse<br><i>Phone number</i> = numéro de téléphone<br><i>Nationality</i> = nationalité.<br>Write clearly and use capital letters when requested."},
+ {t:"mcq",q:"What does « Date of birth » mean?",o:["Date de naissance","Date de départ","Date d’arrivée"],a:0},
+ {t:"match",q:"Match each English word with its French meaning.",p:[["first name","prénom"],["last name","nom de famille"],["address","adresse"],["phone number","numéro de téléphone"]]},
+ {t:"gap",q:"Complete with the missing word.",show:"Date of ___: 12 May 2005",ans:"birth"},
+ {t:"fix",q:"Put the words in the correct order. Capital letters and punctuation are not evaluated.",bad:"my name Awa is Toure",ans:"My name is Awa Toure"},
+ {t:"fix",q:"Put the words in the correct order.",bad:"I am years twenty old",ans:"I am twenty years old"},
+ {t:"write",q:"WRITING TASK: You want to join an English club. Complete a registration form with your first name, last name, date of birth, address and phone number. Then write a short introduction about yourself. Write at least 35 words.",ans:"Check that you included all five personal details, wrote them correctly and added a simple introduction with your name, age or place of residence. Check spelling and sentence structure."}
+],
 "0.W.1":[
- {t:"info",h:"Comment écrire un message court",p:"Pour un SMS ou un message WhatsApp :<br>1. Salutation : <i>Hi Awa,</i><br>2. Message : <i>I am at home. Call me later.</i><br>3. Fin : <i>See you! / Thanks!</i><br>Utilisez des phrases courtes : sujet + verbe."},
- {t:"mcq",q:"Quelle phrase est correcte ?",o:["I am at home.","I at home am.","Am I home at."],a:0},
- {t:"gap",q:"Complétez avec le mot manquant.",show:"Hi Awa, I am ___ the market.",ans:"at"},
- {t:"fix",q:"Corrigez : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"you call Please me later",ans:"Please call me later"},
- {t:"fix",q:"Corrigez : les mots sont mal rangés.",bad:"I will in be school tomorrow",ans:"I will be in school tomorrow"},
- {t:"fix",q:"Corrigez : les mots sont mal rangés.",bad:"See tomorrow you",ans:"See you tomorrow"}],
+ {t:"info",h:"How to write a short message",p:"A short SMS or WhatsApp message usually has three parts:<br>1. Greeting: <i>Hi Awa,</i><br>2. Main message: <i>I am at home. Can you call me later?</i><br>3. Closing: <i>See you! / Thanks!</i><br>Use simple sentences, clear information and a friendly tone."},
+ {t:"mcq",q:"Which sentence is correct?",o:["I am at home.","I at home am.","Am I home at."],a:0},
+ {t:"gap",q:"Complete with the missing word.",show:"Hi Awa, I am ___ the market.",ans:"at"},
+ {t:"fix",q:"Put the words in the correct order. Capital letters and punctuation are not evaluated.",bad:"you call Please me later",ans:"Please call me later"},
+ {t:"fix",q:"Put the words in the correct order.",bad:"I will in be school tomorrow",ans:"I will be in school tomorrow"},
+ {t:"fix",q:"Put the words in the correct order.",bad:"See tomorrow you",ans:"See you tomorrow"},
+ {t:"write",q:"WRITING TASK: Your friend Awa wants to know why you were absent from school today. Write her a WhatsApp message of at least 35 words. Greet her, explain why you were absent, say how you feel and tell her when you will return to school. End your message politely.",ans:"Check that your message has a greeting, a clear explanation of your absence, information about how you feel, your expected return and a friendly closing. Use simple correct sentences."}
+],
 "0.W.2":[
- {t:"info",h:"Comment décrire sa journée",p:"Utilisez le présent simple et des mots de temps :<br><i>I get up at six.</i><br><i>I go to school at seven.</i><br><i>In the afternoon, I help my mother.</i><br><i>In the evening, I study.</i><br>Mots utiles : <i>first, then, after that, in the evening</i>."},
- {t:"mcq",q:"Quelle phrase veut dire « Je me lève à six heures » ?",o:["I get up at six.","I go to bed at six.","I eat at six."],a:0},
- {t:"gap",q:"Complétez avec le mot manquant.",show:"In the ___, I study.",ans:"evening"},
- {t:"fix",q:"Corrigez : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"I school to go at seven",ans:"I go to school at seven"},
- {t:"fix",q:"Corrigez : les mots sont mal rangés.",bad:"in the afternoon I mother help my",ans:"In the afternoon I help my mother"}],
-  "0.L.1":[
+ {t:"info",h:"How to describe your daily routine",p:"Use the simple present to talk about habits and daily activities:<br><i>I get up at six.</i><br><i>I go to school at seven.</i><br><i>In the afternoon, I help my mother.</i><br><i>In the evening, I study.</i><br>Useful time expressions: <i>first, then, after that, in the morning, in the evening</i>."},
+ {t:"mcq",q:"Which sentence means « Je me lève à six heures »?",o:["I get up at six.","I go to bed at six.","I eat at six."],a:0},
+ {t:"gap",q:"Complete with the missing word.",show:"In the ___, I study.",ans:"evening"},
+ {t:"fix",q:"Put the words in the correct order. Capital letters and punctuation are not evaluated.",bad:"I school to go at seven",ans:"I go to school at seven"},
+ {t:"fix",q:"Put the words in the correct order.",bad:"in the afternoon I mother help my",ans:"In the afternoon I help my mother"},
+ {t:"write",q:"WRITING TASK: Write a paragraph of at least 35 words entitled « My Daily Routine ». Describe what you do in the morning, afternoon and evening. Mention at least three activities and the times when you do them. Use first, then, after that and finally to organise your ideas.",ans:"Check that you described your morning, afternoon and evening, included at least three activities and their times, used the simple present correctly and organised your paragraph with time expressions. Check spelling and punctuation."}
+],
+"0.L.1":[
  {t:"info",h:"Écoutez",p:"Quelqu’un parle de chiffres, de dates et d’heures. Écoutez autant de fois que nécessaire, puis répondez.",say:"Hello. My phone number is zero seven, four five, one two, three six. My birthday is on the twelfth of May. I get up at six o’clock. School starts at seven thirty. I have lunch at twelve fifteen."},
  {t:"mcq",q:"Quel est l’anniversaire de la personne ?",o:["12 mai","12 mars","2 mai"],a:0},
  {t:"mcq",q:"À quelle heure l’école commence-t-elle ?",o:["6 h 00","7 h 30","12 h 15"],a:1},
@@ -487,41 +576,46 @@ var CONTENT={
  {t:"match",q:"Reliez chaque mot anglais à son sens en français.",p:[["bread","pain"],["fish","poisson"],["water","eau"],["chicken","poulet"]]},
  {t:"mcq",q:"Où faut-il payer ?",o:["Au comptoir","À la porte","Au marché"],a:0},
  {t:"mcq",q:"Combien coûte le jus d’orange ?",o:["200 FCFA","500 FCFA","2 000 FCFA"],a:1}],
-  "2.W.0":[
- {t:"info",h:"Comment écrire un email professionnel de demande",p:"1. <i>Subject</i> précis : <i>Request for a meeting on 12 May</i><br>2. <i>Dear Ms Camara,</i><br>3. Contexte : <i>I am writing regarding…</i><br>4. Demande : <i>I would be grateful if you could…</i><br>5. Délai : <i>by Friday</i><br>6. <i>Thank you in advance. Kind regards,</i> + votre nom<br>Ton poli, phrases courtes, une seule demande par email."},
- {t:"mcq",q:"Quelle phrase est la plus polie pour faire une demande ?",o:["I would be grateful if you could send me the report.","Send me the report now.","I want the report."],a:0},
- {t:"gap",q:"Complétez avec le mot manquant.",show:"I would be ___ if you could send me the report.",ans:"grateful"},
- {t:"fix",q:"Corrigez : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"if you could I would grateful be send me the report",ans:"I would be grateful if you could send me the report"},
- {t:"fix",q:"Corrigez : un mot est en trop.",bad:"I am writing regarding to the meeting on Friday",ans:"I am writing regarding the meeting on Friday"},
- {t:"fix",q:"Corrigez la fin de l’email : les mots sont mal rangés.",bad:"Thank you advance in. Kind regards, Awa Toure",ans:"Thank you in advance. Kind regards, Awa Toure"}],
+"2.W.0":[
+ {t:"info",h:"Writing a professional request email",p:"Un email professionnel doit présenter clairement son objectif, son contexte et la réponse attendue.<br>Utilisez des expressions diplomatiques : <i>I am writing regarding...</i>, <i>I would be grateful if...</i>, <i>Would it be possible to...</i>.<br>Évitez les demandes trop directes et précisez les délais."},
+ {t:"mcq",q:"Quelle formulation convient le mieux à une demande professionnelle délicate ?",o:["You must approve this immediately.","I would appreciate it if you could consider my proposal.","I need your answer now."],a:1},
+ {t:"gap",q:"Complétez avec le mot manquant.",show:"I am writing ___ to our previous discussion.",ans:"with reference"},
+ {t:"fix",q:"Réorganisez correctement cette phrase.",bad:"would I grateful be if you could reconsider the proposal",ans:"I would be grateful if you could reconsider the proposal"},
+ {t:"fix",q:"Corrigez cette expression professionnelle.",bad:"I look forward to hear from you",ans:"I look forward to hearing from you"},
+ {t:"write",q:"ADVANCED WRITING TASK: You are the director of a training organisation. A partner institution has proposed a joint professional training programme. Write a formal email to its director to negotiate the conditions of cooperation. Explain the benefits, identify two practical concerns, propose solutions and request a meeting. Write 180–220 words. Use a professional and diplomatic tone.",ans:"Évaluation indicative : objet précis, contexte du partenariat, présentation des avantages, deux préoccupations clairement expliquées, solutions réalistes, proposition de réunion, ton diplomatique, paragraphes cohérents, grammaire et vocabulaire professionnels."}
+],
 "2.W.1":[
- {t:"info",h:"Comment écrire un profil professionnel",p:"Un <i>profile summary</i> tient en 3 lignes : qui vous êtes, votre expérience, ce que vous apportez.<br>Exemple : <i>Results-driven marketing assistant with five years of experience in retail. Skilled in customer relations and sales analysis. Seeking a position where I can contribute to company growth.</i><br>Utilisez des chiffres : <i>increased sales by 15% in one year</i>."},
- {t:"mcq",q:"Quelle phrase de CV est la plus efficace ?",o:["Increased sales by 15% in one year.","I was responsible for sales.","Sales were something I did."],a:0},
- {t:"gap",q:"Complétez avec le mot manquant.",show:"Skilled ___ customer relations and sales analysis.",ans:"in"},
- {t:"fix",q:"Corrigez le profil : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"Results-driven assistant marketing with five years experience of in retail",ans:"Results-driven marketing assistant with five years of experience in retail"},
-  {t:"fix",q:"Corrigez : les mots sont mal rangés et il manque un mot.",bad:"Seeking position a where I can contribute company to growth",ans:"Seeking a position where I can contribute to company growth"},
- {t:"fix",q:"Corrigez cette réalisation : les mots sont mal rangés.",bad:"Increased sales 15% by in one year",ans:"Increased sales by 15% in one year"}],
+ {t:"info",h:"Writing an advanced professional profile",p:"Un profil professionnel avancé doit présenter votre identité professionnelle, vos années d'expérience, vos compétences spécialisées et vos réalisations mesurables.<br>Utilisez des verbes d'action : <i>led, developed, implemented, supervised, achieved</i>.<br>Adaptez toujours votre profil au poste recherché."},
+ {t:"mcq",q:"Quelle réalisation est la plus convaincante dans un CV ?",o:["I worked in an office.","I was a good employee.","Led a team of 12 employees and increased productivity by 20%."],a:2},
+ {t:"gap",q:"Complétez avec le mot manquant.",show:"Experienced ___ managing multidisciplinary teams.",ans:"in"},
+ {t:"fix",q:"Réorganisez cette phrase de profil.",bad:"five experience years with an education manager as",ans:"with five years of experience as an education manager"},
+ {t:"fix",q:"Améliorez cette phrase en corrigeant sa structure.",bad:"Responsible to coordinate projects and supervise staffs",ans:"Responsible for coordinating projects and supervising staff"},
+ {t:"write",q:"ADVANCED WRITING TASK: You are applying for a senior programme coordinator position in an international development organisation. Write a professional profile of 180–220 words for your CV. Present your professional background, relevant qualifications, leadership experience, three key achievements, technical skills and career objective. Use measurable results where possible. You may create realistic fictional details.",ans:"Évaluation indicative : profil professionnel cohérent, qualifications pertinentes, expérience de leadership, trois réalisations concrètes, compétences techniques, objectif professionnel adapté, verbes d'action, vocabulaire précis et correction grammaticale."}
+],
 "2.W.2":[
- {t:"info",h:"Comment écrire une lettre de motivation pour une bourse",p:"1. <i>Opening</i> : <i>I am writing to apply for the Excellence Scholarship…</i><br>2. Paragraphe 1 : votre parcours académique<br>3. Paragraphe 2 : pourquoi cette bourse et ce programme<br>4. Paragraphe 3 : vos projets et ce que vous apporterez à votre pays<br>5. <i>Closing</i> : <i>I would welcome the opportunity to discuss my application.</i><br>6. <i>Yours faithfully,</i> ou <i>Yours sincerely,</i> + votre nom"},
- {t:"mcq",q:"Que doit contenir le 3e paragraphe ?",o:["Vos projets et votre contribution future","Votre adresse","Une liste de vos loisirs"],a:0},
- {t:"gap",q:"Complétez avec le mot manquant.",show:"I would welcome the ___ to discuss my application.",ans:"opportunity"},
- {t:"fix",q:"Corrigez l’ouverture : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"I writing am to apply for the Excellence Scholarship",ans:"I am writing to apply for the Excellence Scholarship"},
- {t:"fix",q:"Corrigez : les mots sont mal rangés et il manque des mots.",bad:"my goal is returning to country my and train young farmers",ans:"my goal is to return to my country and train young farmers"},
- {t:"fix",q:"Corrigez : une partie de la phrase est mal placée.",bad:"I graduated with honours from the University of Lome 2023 in",ans:"I graduated with honours from the University of Lome in 2023"}],
+ {t:"info",h:"Writing an international scholarship application letter",p:"Une candidature internationale doit démontrer votre mérite académique, votre motivation, votre connaissance du programme et l'impact futur de votre formation.<br>Présentez des réalisations précises plutôt que des affirmations générales.<br>Reliez votre projet personnel aux objectifs de la bourse."},
+ {t:"mcq",q:"Quel argument est le plus convaincant dans une candidature ?",o:["I really need money.","This scholarship will help me develop expertise that I intend to use to improve agricultural training in my country.","I want to travel abroad."],a:1},
+ {t:"gap",q:"Complétez avec le mot manquant.",show:"My long-term objective is to ___ to my country's development.",ans:"contribute"},
+ {t:"fix",q:"Réorganisez correctement cette phrase.",bad:"I am applying scholarship for the international excellence",ans:"I am applying for the international excellence scholarship"},
+ {t:"fix",q:"Corrigez cette phrase.",bad:"My studies have gave me the opportunity to developed my skills",ans:"My studies have given me the opportunity to develop my skills"},
+ {t:"write",q:"ADVANCED WRITING TASK: You are applying for an international postgraduate scholarship in education, public health, agriculture or another field of your choice. Write a formal application letter of 220–260 words. Explain your academic background, your most important achievements, why you selected the programme, how the scholarship will support your goals and how you intend to contribute to your community or country after graduation.",ans:"Évaluation indicative : présentation académique, réalisations précises, justification du choix du programme, motivation convaincante, projet professionnel réaliste, contribution future à la société, organisation logique, ton formel et maîtrise de l'anglais."}
+],
 "2.W.3":[
- {t:"info",h:"Comment écrire un essay argumentatif",p:"1. <i>Introduction</i> : contexte + thèse (<i>This essay argues that…</i>)<br>2. <i>Argument 1</i> + preuve<br>3. <i>Counter-argument</i> : <i>Some people believe that… However…</i><br>4. <i>Conclusion</i> : <i>To sum up…</i><br>Reliez vos idées : <i>Moreover, Furthermore, However, Therefore</i>."},
- {t:"mcq",q:"Quel mot introduit une opposition ?",o:["However","Moreover","Therefore"],a:0},
- {t:"gap",q:"Complétez avec le mot de liaison qui ajoute un argument.",show:"___, online learning saves time and money.",ans:"Moreover"},
- {t:"fix",q:"Corrigez la thèse : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"essay This argues that education should be free",ans:"This essay argues that education should be free"},
- {t:"fix",q:"Corrigez le contre-argument : les mots sont mal rangés.",bad:"Some believe people that technology harms learning However it also helps",ans:"Some people believe that technology harms learning. However, it also helps"},
- {t:"fix",q:"Corrigez la conclusion : les mots sont mal rangés.",bad:"To up sum education is key to development",ans:"To sum up education is key to development"}],
+ {t:"info",h:"Writing a balanced argumentative essay",p:"Un essai argumentatif avancé présente une problématique, une thèse claire, des arguments développés et des contre-arguments.<br>Utilisez des transitions : <i>Nevertheless, Furthermore, To some extent, On the contrary, Consequently</i>.<br>Chaque argument doit être expliqué et illustré par un exemple pertinent."},
+ {t:"mcq",q:"Quelle expression introduit le mieux une concession ?",o:["To begin with","Admittedly","As a result"],a:1},
+ {t:"gap",q:"Complétez avec le connecteur approprié.",show:"___ technology creates new opportunities, it may also increase social inequalities.",ans:"Although"},
+ {t:"fix",q:"Réorganisez correctement cette thèse.",bad:"argues essay This that economic growth alone cannot guarantee development",ans:"This essay argues that economic growth alone cannot guarantee development"},
+ {t:"fix",q:"Corrigez cette phrase.",bad:"Despite of its advantages, online education has some limitations",ans:"Despite its advantages, online education has some limitations"},
+ {t:"write",q:"ADVANCED WRITING TASK: Write an argumentative essay of 250–300 words on the following statement: 'Economic development should prioritise investment in education rather than infrastructure.' Discuss both perspectives before presenting your own position. Develop at least two arguments, provide relevant examples, address a counter-argument and conclude with a clear judgement. Use formal academic English.",ans:"Évaluation indicative : introduction problématisée, thèse claire, arguments développés, exemples pertinents, prise en compte du point de vue opposé, transitions variées, conclusion argumentée, vocabulaire académique et correction grammaticale."}
+],
 "2.W.4":[
- {t:"info",h:"Comment écrire un rapport formel",p:"1. <i>Title</i> + date + auteur<br>2. <i>Introduction</i> : l’objectif du rapport<br>3. <i>Findings</i> : ce que vous avez observé (faits, chiffres)<br>4. <i>Conclusion</i><br>5. <i>Recommendations</i> : les actions proposées<br>Style impersonnel, sans émotions. Exemple : <i>The survey found that 60% of residents lack access to clean water.</i>"},
- {t:"mcq",q:"Quelle section propose des actions ?",o:["Recommendations","Introduction","Title"],a:0},
- {t:"gap",q:"Complétez avec le mot manquant.",show:"The survey ___ that 60% of residents lack clean water.",ans:"found"},
- {t:"fix",q:"Corrigez l’introduction : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"The purpose this of report is to assess the state of local roads",ans:"The purpose of this report is to assess the state of local roads"},
- {t:"fix",q:"Corrigez la recommandation : une partie est mal placée.",bad:"It is recommended that the council repair roads the before rainy season",ans:"It is recommended that the council repair the roads before the rainy season"},
- {t:"fix",q:"Corrigez les résultats : les mots sont mal rangés.",bad:"findings The show that most residents are unhappy",ans:"The findings show that most residents are unhappy"}],
+ {t:"info",h:"Writing a professional analytical report",p:"Un rapport analytique présente des faits, interprète les résultats et propose des actions concrètes.<br>Structure : <i>Title, Date, Introduction, Methodology, Findings, Analysis, Conclusion, Recommendations</i>.<br>Utilisez des données précises, un ton objectif et des formulations impersonnelles."},
+ {t:"mcq",q:"Quelle phrase convient le mieux à un rapport analytique ?",o:["I think the situation is terrible.","The findings indicate a significant decline in service quality.","Everyone knows that the service is bad."],a:1},
+ {t:"gap",q:"Complétez avec le mot manquant.",show:"The data ___ that customer satisfaction declined by 18%.",ans:"indicate"},
+ {t:"fix",q:"Réorganisez correctement cette phrase.",bad:"purpose report assess the of this is programme the effectiveness",ans:"The purpose of this report is to assess the effectiveness of the programme"},
+ {t:"fix",q:"Corrigez cette recommandation.",bad:"It is recommended that the management takes immediate action",ans:"It is recommended that the management take immediate action"},
+ {t:"write",q:"ADVANCED WRITING TASK: You have been appointed to evaluate a vocational training programme in your region. Write an analytical report of 250–300 words for the organisation's management. Include the purpose and scope of the evaluation, methodology, at least three findings, an analysis of the main challenges, a conclusion and three practical recommendations. Use realistic figures where appropriate and maintain an objective professional tone.",ans:"Évaluation indicative : titre et objectif précis, méthodologie, trois résultats distincts, analyse des difficultés, conclusion fondée sur les faits, trois recommandations applicables, données cohérentes, organisation professionnelle et maîtrise de l'anglais formel."}
+],
 "1.L.0":[
  {t:"info",h:"Écoutez la scène",p:"Un agent parle à un passager à l’aéroport. Appuyez sur Écouter autant de fois que nécessaire, puis répondez.",say:"Good morning. May I see your passport and your ticket, please? Your flight to Dakar leaves at ten forty from gate twelve. Boarding starts at ten ten. Do you have any luggage to check in?"},
  {t:"mcq",q:"À quelle heure le vol part-il ?",o:["10:10","10:40","12:00"],a:1},
@@ -587,7 +681,7 @@ var CONTENT={
  {t:"speak",q:"Can you recommend a good place to eat?",say:"Can you recommend a good place to eat?",kw:["restaurant","eat","food","recommend","try","maquis","local","good","place","go"],min:1,model:"Yes, try the restaurant near the market."},
  {t:"speak",q:"What is the best time to visit your city?",say:"What is the best time to visit your city?",kw:["december","january","february","dry","season","summer","winter","cool","time","month","festival","best"],min:1,model:"The best time is the dry season."}],
   "1.R.0":[
- {t:"info",h:"Lisez l’affiche",p:"<b>Central Market</b><br>Open Monday to Saturday, from 6 a.m. to 6 p.m.<br>Tomatoes: 500 FCFA per kilo. Onions: 400 FCFA per kilo.<br>Please keep the market clean. No smoking inside. Children must stay with an adult."},
+   {t:"info",h:"Lisez l’affiche",p:"<b>Central Market</b><br>Open Monday to Saturday, from 6 a.m. to 6 p.m.<br>Tomatoes: 500 FCFA per kilo. Onions: 400 FCFA per kilo.<br>Please keep the market clean. No smoking inside. Children must stay with an adult."},
  {t:"mcq",q:"Vrai ou faux : le marché est ouvert le dimanche.",o:["Vrai","Faux"],a:1},
  {t:"mcq",q:"Vrai ou faux : les oignons coûtent 400 FCFA le kilo.",o:["Vrai","Faux"],a:0},
  {t:"match",q:"Reliez chaque mot anglais à son sens en français.",p:[["opening hours","heures d’ouverture"],["smoking","fait de fumer"],["clean","propre"],["children","enfants"]]},
@@ -616,144 +710,186 @@ var CONTENT={
  {t:"mcq",q:"Vrai ou faux : l’affaire concerne un accident de la route.",o:["Vrai","Faux"],a:1},
  {t:"match",q:"Reliez chaque mot anglais à son sens en français.",p:[["summons","convocation"],["judge","juge"],["dispute","litige"],["clerk","greffier"]]},
  {t:"mcq",q:"Que se passe-t-il si M. Sow ne vient pas ?",o:["Le juge peut décider sans lui","L’affaire est annulée","Il paie une amende automatiquement"],a:0}],
- "1.W.1":[
- {t:"info",h:"Comment écrire un CV en anglais",p:"Un CV suit cet ordre :<br>1. <i>Personal details</i> (nom, téléphone, email)<br>2. <i>Profile</i> (2 lignes sur vous)<br>3. <i>Work experience</i> (du plus récent au plus ancien)<br>4. <i>Education</i><br>5. <i>Skills and languages</i><br>Utilisez des verbes d’action : <i>managed, organised, trained</i>. Pas de phrases longues."},
- {t:"mcq",q:"Dans quel ordre présente-t-on l’expérience professionnelle ?",o:["Du plus récent au plus ancien","Du plus ancien au plus récent","Peu importe"],a:0},
- {t:"gap",q:"Complétez le titre de la section.",show:"Work ___: Sales assistant, Central Market, 2022–2024",ans:"experience"},
- {t:"fix",q:"Corrigez cette ligne de CV : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"a team Managed of five people",ans:"Managed a team of five people"},
- {t:"fix",q:"Corrigez la section Profile : il manque des mots.",bad:"Profile: motivated sales assistant 3 years experience",ans:"Profile: motivated sales assistant with 3 years of experience"}],
+"1.W.0":[
+ {t:"info",h:"How to write a formal email",p:"A formal email has six important parts:<br>1. <i>Subject:</i> a clear title.<br>2. Greeting: <i>Dear Mr Kone,</i><br>3. Purpose: <i>I am writing to…</i><br>4. Polite request: <i>Could you please…?</i><br>5. Closing sentence: <i>Thank you for your time.</i><br>6. Sign-off: <i>Yours sincerely,</i> + your name.<br>Use polite language and organise your ideas clearly."},
+ {t:"mcq",q:"Which is the most appropriate formal greeting?",o:["Hey you,","Dear Mr Kone,","Hello bro"],a:1},
+ {t:"gap",q:"Complete with the missing word.",show:"I am writing ___ ask about the meeting.",ans:"to"},
+ {t:"fix",q:"Put the words in the correct order.",bad:"like I would have a meeting tomorrow",ans:"I would like to have a meeting tomorrow"},
+ {t:"fix",q:"Correct the closing expression.",bad:"Toure Awa sincerely Yours",ans:"Yours sincerely Awa Toure"},
+ {t:"write",q:"WRITING TASK: You are a student who wants to organise an English club meeting at school. Write a formal email to your headteacher. Request permission to use a classroom on Friday afternoon. Explain the purpose of the meeting and mention the expected number of students. Write 80–100 words. Include a subject, greeting, body and polite closing.",ans:"A good email includes a clear subject, appropriate greeting, reason for the request, proposed date and time, expected number of participants, polite language and a suitable closing. Check grammar, spelling and organisation."}
+], 
+  "1.W.1":[
+ {t:"info",h:"How to write a professional CV",p:"A CV usually contains these sections:<br>1. <i>Personal details</i>: name, telephone and email.<br>2. <i>Profile</i>: a short professional introduction.<br>3. <i>Work experience</i>: most recent job first.<br>4. <i>Education</i>: qualifications and schools.<br>5. <i>Skills and languages</i>.<br>Use action verbs such as <i>managed, organised, taught, trained</i> and <i>developed</i>. Give accurate information."},
+ {t:"mcq",q:"How should work experience normally be organised?",o:["Most recent job first","Oldest job first","Random order"],a:0},
+ {t:"gap",q:"Complete the section title.",show:"Work ___: Sales assistant, Central Market, 2022–2024",ans:"experience"},
+ {t:"fix",q:"Put the words in the correct order.",bad:"a team Managed of five people",ans:"Managed a team of five people"},
+ {t:"fix",q:"Correct the professional profile.",bad:"Profile: motivated sales assistant 3 years experience",ans:"Profile: motivated sales assistant with 3 years of experience"},
+ {t:"write",q:"WRITING TASK: You are applying for an assistant position in a local company. Prepare a short professional CV. Include your personal details, a professional profile, education, work experience (if any), skills and languages. You may use realistic fictional details for practice. Write at least 80 words and organise your information under clear headings.",ans:"Check that your CV has clear sections for personal details, profile, education, experience and skills. Use professional vocabulary, action verbs, correct dates and accurate information. Make the layout easy to read."}
+],
 "1.W.2":[
- {t:"info",h:"Comment écrire une lettre de motivation",p:"1. <i>Opening</i> : <i>I am writing to apply for the position of…</i><br>2. <i>Body</i> : vos qualités et vos expériences<br>3. <i>Closing</i> : <i>I look forward to hearing from you.</i><br>4. <i>Yours sincerely,</i> + votre nom<br>Commencez par le poste visé et l’endroit où vous avez vu l’offre."},
- {t:"mcq",q:"Quelle phrase ouvre bien une lettre de motivation ?",o:["I am writing to apply for the position of cashier.","Give me the job.","Hello, I need money."],a:0},
- {t:"gap",q:"Complétez avec le mot manquant.",show:"I saw your advertisement ___ the newspaper.",ans:"in"},
-  {t:"fix",q:"Corrigez : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"position the for I of am applying cashier",ans:"I am applying for the position of cashier"},
- {t:"fix",q:"Corrigez la phrase de fin : il manque un mot.",bad:"I look forward hearing from you",ans:"I look forward to hearing from you"}],
+ {t:"info",h:"How to write a cover letter",p:"A cover letter explains why you are suitable for a job.<br>1. Opening: <i>I am writing to apply for the position of…</i><br>2. Source of information: <i>I saw your advertisement in…</i><br>3. Qualifications and experience: explain your relevant skills.<br>4. Motivation: explain why you want the job.<br>5. Closing: <i>I look forward to hearing from you.</i><br>6. Sign-off: <i>Yours sincerely,</i> + your name.<br>Be polite, specific and convincing."},
+ {t:"mcq",q:"Which sentence is appropriate for opening a cover letter?",o:["I am writing to apply for the position of cashier.","Give me the job.","Hello, I need money."],a:0},
+ {t:"gap",q:"Complete with the missing word.",show:"I saw your advertisement ___ the newspaper.",ans:"in"},
+ {t:"fix",q:"Put the words in the correct order.",bad:"position the for I of am applying cashier",ans:"I am applying for the position of cashier"},
+ {t:"fix",q:"Complete the expression by correcting the sentence.",bad:"I look forward hearing from you",ans:"I look forward to hearing from you"},
+ {t:"write",q:"WRITING TASK: A supermarket in your town is recruiting a sales assistant. Write a cover letter to apply for the position. Explain where you saw the advertisement, describe two relevant skills or experiences and explain why you are interested in the job. Write 100–120 words. Use an appropriate greeting and closing.",ans:"Check that your letter identifies the position, mentions the advertisement, presents at least two relevant skills or experiences, explains your motivation and uses polite formal language. Check paragraph organisation, grammar and spelling."}
+],
 "1.W.3":[
- {t:"info",h:"Comment écrire un essay d’opinion",p:"1. <i>Introduction</i> : le sujet + votre opinion (<i>In my opinion…</i>)<br>2. <i>Body</i> : deux raisons, chacune avec un exemple (<i>Firstly… Secondly…</i>)<br>3. <i>Conclusion</i> : <i>In conclusion…</i><br>Un paragraphe = une seule idée."},
- {t:"mcq",q:"Quelle expression donne son opinion ?",o:["In my opinion","See you soon","Dear Sir"],a:0},
- {t:"gap",q:"Complétez avec le mot de liaison.",show:"___, mobile money makes payments easier.",ans:"Firstly"},
- {t:"fix",q:"Corrigez l’introduction : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"opinion In my school uniforms are useful",ans:"In my opinion school uniforms are useful"},
- {t:"fix",q:"Corrigez la conclusion : les mots sont mal rangés.",bad:"conclusion In I believe education is very important",ans:"In conclusion I believe education is very important"}],
+ {t:"info",h:"How to write an opinion essay",p:"An opinion essay has three main parts:<br>1. <i>Introduction:</i> introduce the topic and state your opinion.<br>2. <i>Body:</i> develop at least two arguments and give examples.<br>3. <i>Conclusion:</i> summarise your position.<br>Useful expressions: <i>In my opinion, Firstly, Secondly, For example, However, Furthermore, In conclusion.</i><br>Each paragraph should develop one main idea."},
+ {t:"mcq",q:"Which expression introduces a personal opinion?",o:["In my opinion","See you soon","Dear Sir"],a:0},
+ {t:"gap",q:"Complete with a suitable linking word.",show:"___, mobile money makes payments easier.",ans:"Firstly"},
+ {t:"fix",q:"Put the words in the correct order.",bad:"opinion In my school uniforms are useful",ans:"In my opinion school uniforms are useful"},
+ {t:"fix",q:"Put the words in the correct order.",bad:"conclusion In I believe education is very important",ans:"In conclusion I believe education is very important"},
+ {t:"write",q:"WRITING TASK: Write an opinion essay on the following topic: « Should secondary school students use mobile phones at school? » Introduce the issue, clearly state your opinion, develop at least two arguments with examples and write a conclusion. You may mention an opposing opinion. Write 120–150 words.",ans:"Check that your essay has an introduction, a clear personal position, at least two developed arguments, relevant examples and a conclusion. Use linking expressions appropriately and check paragraph structure, grammar and spelling."}
+],
 "1.W.4":[
- {t:"info",h:"Comment écrire une lettre de réclamation",p:"1. <i>Dear Sir or Madam,</i><br>2. Le problème : <i>I am writing to complain about…</i><br>3. Les détails : date, lieu, ce qui s’est passé<br>4. Votre demande : <i>I would like a refund.</i><br>5. <i>Yours faithfully,</i> (quand on ne connaît pas le nom) + votre nom<br>Restez poli et précis."},
- {t:"mcq",q:"Quelle fin utilise-t-on après « Dear Sir or Madam » ?",o:["Yours faithfully","Yours sincerely","See you"],a:0},
- {t:"gap",q:"Complétez avec le mot manquant.",show:"I would like a ___ for my broken phone.",ans:"refund"},
- {t:"fix",q:"Corrigez : les mots sont mal rangés. (Majuscules et ponctuation non évaluées.)",bad:"I writing am to complain about the service",ans:"I am writing to complain about the service"},
- {t:"fix",q:"Corrigez : il manque des mots.",bad:"I bought the phone Monday on it does not work",ans:"I bought the phone on Monday and it does not work"}],
-  "2.L.0":[
- {t:"info",h:"Écoutez la réunion",p:"Un responsable ouvre une réunion d’équipe. Écoutez autant de fois que nécessaire, puis répondez.",say:"Good morning, everyone. Thank you for joining this meeting. The main objective today is to review our sales results for the third quarter. Overall, sales increased by twelve percent compared with last year, mainly because of our new mobile payment service. However, customer complaints about delivery delays have also risen. I would like each department to propose a solution by next Friday. Are there any questions before we begin?"},
- {t:"mcq",q:"Quel est l’objectif principal de la réunion ?",o:["Présenter les résultats de ventes du trimestre","Recruter un nouvel employé","Choisir un nouveau local"],a:0},
- {t:"mcq",q:"Pourquoi les ventes ont-elles augmenté ?",o:["Grâce au nouveau service de paiement mobile","Grâce à une baisse des prix","Grâce à une publicité à la radio"],a:0},
- {t:"mcq",q:"Vrai ou faux : les plaintes des clients ont diminué.",o:["Vrai","Faux"],a:1},
- {t:"mcq",q:"Que demande le responsable à chaque service ?",o:["Proposer une solution avant vendredi prochain","Écrire un rapport de dix pages","Annuler les livraisons"],a:0},
- {t:"dict",q:"Écoutez et écrivez ce que vous entendez.",say:"I would like each department to propose a solution by next Friday.",ans:"I would like each department to propose a solution by next Friday"},
- {t:"gap",q:"Écoutez et complétez le mot manquant.",say:"Sales increased by twelve percent compared with last year.",show:"Sales increased by twelve ___ compared with last year.",ans:"percent"}],
+ {t:"info",h:"How to write a formal complaint letter",p:"A complaint letter explains a problem and requests a solution.<br>1. Greeting: <i>Dear Sir or Madam,</i><br>2. Purpose: <i>I am writing to complain about…</i><br>3. Details: explain what happened, when and where.<br>4. Consequences: describe how the problem affected you.<br>5. Request: <i>I would like a refund / replacement.</i><br>6. Closing: <i>Yours faithfully,</i> + your name.<br>Remain polite, factual and precise."},
+ {t:"mcq",q:"Which closing is normally used after « Dear Sir or Madam »?",o:["Yours faithfully","Yours sincerely","See you"],a:0},
+ {t:"gap",q:"Complete with the missing word.",show:"I would like a ___ for my broken phone.",ans:"refund"},
+ {t:"fix",q:"Put the words in the correct order.",bad:"I writing am to complain about the service",ans:"I am writing to complain about the service"},
+ {t:"fix",q:"Correct the sentence by adding the missing words.",bad:"I bought the phone Monday on it does not work",ans:"I bought the phone on Monday and it does not work"},
+ {t:"write",q:"WRITING TASK: You bought a mobile phone from a shop in your town. After two days, it stopped working. Write a formal complaint letter to the shop manager. Explain when and where you bought it, describe the problem and request a replacement or refund. Write 100–120 words. Use a formal greeting and closing.",ans:"Check that your letter explains the purchase, date, place and technical problem. Include a clear request for a replacement or refund. Use polite formal language, logical paragraphs and an appropriate closing. Check grammar and spelling."}
+],
+"2.L.0":[
+ {t:"info",h:"Listening: International business meeting",p:"Listen to an international business meeting. Pay attention to the figures, the speaker's concerns and the proposed decisions.",say:"Good morning, colleagues. Before we discuss our expansion strategy, I would like to review our performance over the last six months. Revenue increased by eighteen per cent, exceeding our initial target of twelve per cent. This improvement was largely driven by our online sales platform. However, our operating costs also increased, particularly in transportation and customer support. I therefore recommend that we renegotiate our delivery contracts and invest in staff training. We should postpone the opening of our second branch until we have evaluated the financial impact of these measures. I would appreciate your feedback before we approve the final budget next Monday."},
+ {t:"mcq",q:"By how many percentage points did revenue exceed the initial target?",o:["Six percentage points","Twelve percentage points","Eighteen percentage points"],a:0},
+ {t:"mcq",q:"What mainly contributed to the revenue increase?",o:["The online sales platform","A reduction in salaries","The opening of a second branch"],a:0},
+ {t:"mcq",q:"What concern does the speaker express?",o:["Operating costs have also increased","Customer demand has disappeared","The company has lost its suppliers"],a:0},
+ {t:"mcq",q:"Why does the speaker recommend postponing the second branch?",o:["To evaluate the financial impact of proposed measures","Because the company has no customers","Because the branch has already closed"],a:0},
+ {t:"mcq",q:"What is the speaker's attitude towards expansion?",o:["Cautious but supportive of future growth","Completely opposed to business development","Indifferent to the company's performance"],a:0},
+ {t:"dict",q:"Listen and write the exact sentence.",say:"Our operating costs also increased, particularly in transportation and customer support.",ans:"Our operating costs also increased particularly in transportation and customer support"},
+ {t:"gap",q:"Listen and complete the missing word.",say:"Revenue increased by eighteen per cent.",show:"Revenue increased by eighteen ___.",ans:"per cent"}
+],
 "2.L.1":[
- {t:"info",h:"Écoutez le juge",p:"Un juge ouvre l’audience et donne ses instructions. Écoutez autant de fois que nécessaire, puis répondez.",say:"Please be seated. This court is now in session. Mr Sow, you are the plaintiff in this case, and Mr Diallo is the defendant. Each party will have ten minutes to present their arguments. You must tell the truth and answer only the questions that are asked. Witnesses will be called one at a time. Any person who interrupts will be asked to leave the room. The court will give its decision in two weeks."},
- {t:"mcq",q:"Qui est le demandeur (plaintiff) ?",o:["M. Sow","M. Diallo","Le juge"],a:0},
- {t:"mcq",q:"Combien de temps chaque partie a-t-elle pour s’exprimer ?",o:["5 minutes","10 minutes","30 minutes"],a:1},
- {t:"mcq",q:"Vrai ou faux : les témoins parlent tous en même temps.",o:["Vrai","Faux"],a:1},
- {t:"mcq",q:"Quand le tribunal donnera-t-il sa décision ?",o:["Aujourd’hui","Dans deux semaines","Dans deux mois"],a:1},
- {t:"dict",q:"Écoutez et écrivez ce que vous entendez.",say:"You must tell the truth and answer only the questions that are asked.",ans:"You must tell the truth and answer only the questions that are asked"},
- {t:"gap",q:"Écoutez et complétez le mot manquant.",say:"Mr Diallo is the defendant.",show:"Mr Diallo is the ___.",ans:"defendant"}],
+ {t:"info",h:"Listening: Radio debate",p:"Listen to a radio discussion between two education specialists. Identify their different positions and the arguments supporting them.",say:"Presenter: Good evening. Tonight, we are discussing whether digital technology should become the main tool for teaching in secondary schools. Dr Mensah believes that digital resources can improve access to information and allow students to learn at their own pace. However, Professor Diallo warns that technology cannot replace effective teachers. He points out that many schools still lack reliable electricity and internet access. Dr Mensah agrees that these challenges are serious, but argues that governments should invest in infrastructure rather than reject innovation. Both experts agree that technology is most effective when it supports good teaching instead of replacing human interaction."},
+ {t:"mcq",q:"What is the central topic of the debate?",o:["The role of digital technology in secondary education","The importance of foreign languages","The cost of university accommodation"],a:0},
+ {t:"mcq",q:"What is Dr Mensah's main argument?",o:["Digital resources can improve access to information and learning","Teachers should be replaced immediately","Schools should stop using textbooks"],a:0},
+ {t:"mcq",q:"Why is Professor Diallo cautious about technology?",o:["Some schools lack electricity and internet access","Students do not like using computers","Digital resources are always too expensive"],a:0},
+ {t:"mcq",q:"What does Dr Mensah suggest should happen?",o:["Governments should invest in infrastructure","Schools should abandon innovation","Students should study without teachers"],a:0},
+ {t:"mcq",q:"On which point do both experts agree?",o:["Technology should support rather than replace effective teaching","Every school already has reliable internet","Traditional teaching methods are useless"],a:0},
+ {t:"mcq",q:"What is the overall tone of the discussion?",o:["Balanced and analytical","Hostile and insulting","Humorous and entertaining"],a:0},
+ {t:"dict",q:"Listen and write the exact sentence.",say:"Technology cannot replace effective teachers.",ans:"Technology cannot replace effective teachers"},
+ {t:"gap",q:"Listen and complete the missing word.",say:"Technology is most effective when it supports good teaching.",show:"Technology is most ___ when it supports good teaching.",ans:"effective"}
+],
 "2.L.2":[
- {t:"info",h:"Écoutez chez le chef",p:"Une famille vient devant le chef coutumier pour régler un désaccord sur un terrain. Écoutez autant de fois que nécessaire, puis répondez.",say:"Respected chief, we have come before you to settle a disagreement about our family land. My late father gave this field to my brother, but my uncle says that it belongs to the whole family. The elders have heard both sides. Our custom says that land is shared among the sons, and that no one can sell it without the agreement of the family. The chief will listen to everyone, and then give his judgement. We must accept his decision in peace and in respect."},
- {t:"mcq",q:"Pourquoi la famille vient-elle chez le chef ?",o:["Pour régler un désaccord sur un terrain","Pour organiser une fête","Pour payer un impôt"],a:0},
- {t:"mcq",q:"Selon la coutume, que faut-il pour vendre la terre ?",o:["L’accord de la famille","L’accord de la mairie","Rien de particulier"],a:0},
- {t:"mcq",q:"Vrai ou faux : les anciens n’ont écouté qu’une seule partie.",o:["Vrai","Faux"],a:1},
- {t:"mcq",q:"Que doivent faire les parties après la décision ?",o:["L’accepter dans la paix et le respect","Aller au tribunal","La refuser"],a:0},
- {t:"dict",q:"Écoutez et écrivez ce que vous entendez.",say:"The elders have heard both sides.",ans:"The elders have heard both sides"},
- {t:"gap",q:"Écoutez et complétez le mot manquant.",say:"No one can sell it without the agreement of the family.",show:"No one can sell it without the ___ of the family.",ans:"agreement"}],
+ {t:"info",h:"Listening: Climate change and local communities",p:"Listen to a radio report about the effects of changing weather patterns on rural communities. Pay attention to causes, consequences and recommendations.",say:"Recent rainfall patterns in several rural districts have become increasingly unpredictable. According to agricultural researchers, shorter rainy seasons and longer dry periods are affecting crop production and household incomes. Farmers who depend entirely on rain-fed agriculture are particularly vulnerable. In one district, a local cooperative has introduced water-saving irrigation techniques and encouraged farmers to grow crops that require less water. Although these measures have produced encouraging results, experts warn that isolated projects will not be sufficient. They recommend investment in climate information services, improved storage facilities and training programmes. They also stress that local communities must participate in planning decisions if adaptation strategies are to succeed."},
+ {t:"mcq",q:"What is the main environmental problem described?",o:["Increasingly unpredictable rainfall patterns","A permanent rise in river levels","A shortage of agricultural workers"],a:0},
+ {t:"mcq",q:"Which farmers are particularly vulnerable?",o:["Those who depend entirely on rain-fed agriculture","Those who use modern irrigation systems","Those who grow crops in greenhouses"],a:0},
+ {t:"mcq",q:"What measure has the cooperative introduced?",o:["Water-saving irrigation techniques","The complete abandonment of farming","The construction of an international airport"],a:0},
+ {t:"mcq",q:"Why are isolated projects considered insufficient?",o:["Long-term adaptation requires broader investment and coordination","They always increase production costs","They prevent farmers from working together"],a:0},
+ {t:"mcq",q:"What role should local communities play?",o:["Participate in planning decisions","Wait for all decisions to be made elsewhere","Avoid all agricultural training"],a:0},
+ {t:"mcq",q:"What is the most appropriate conclusion from the report?",o:["Climate adaptation requires practical measures and community involvement","Irrigation alone can solve every agricultural problem","Climate information has no value for farmers"],a:0},
+ {t:"dict",q:"Listen and write the exact sentence.",say:"Farmers who depend entirely on rain-fed agriculture are particularly vulnerable.",ans:"Farmers who depend entirely on rain fed agriculture are particularly vulnerable"},
+ {t:"gap",q:"Listen and complete the missing word.",say:"Local communities must participate in planning decisions.",show:"Local communities must ___ in planning decisions.",ans:"participate"}
+],
 "2.L.3":[
- {t:"info",h:"Écoutez l’annonce",p:"Une annonce de retard à l’aéroport. Écoutez autant de fois que nécessaire, puis répondez.",say:"Attention, please. Passengers travelling to Paris on flight AF seven five two. Due to bad weather, your flight is delayed by two hours. The new departure time is four fifteen p.m. We apologise for the inconvenience. Passengers who wish to change their ticket should go to the airline desk. Free drinks and snacks will be available at gate eight. Please keep your boarding pass with you at all times."},
- {t:"mcq",q:"Quelle est la cause du retard ?",o:["Le mauvais temps","Un problème technique","Une grève"],a:0},
- {t:"mcq",q:"Quelle est la nouvelle heure de départ ?",o:["14 h 15","16 h 15","18 h 15"],a:1},
- {t:"mcq",q:"Vrai ou faux : des boissons gratuites seront proposées à la porte 8.",o:["Vrai","Faux"],a:0},
- {t:"mcq",q:"Que doivent faire les passagers qui veulent changer leur billet ?",o:["Aller au comptoir de la compagnie","Appeler un numéro","Revenir demain"],a:0},
- {t:"dict",q:"Écoutez et écrivez ce que vous entendez.",say:"We apologise for the inconvenience.",ans:"We apologise for the inconvenience"},
- {t:"gap",q:"Écoutez et complétez le mot manquant.",say:"Please keep your boarding pass with you at all times.",show:"Please keep your boarding ___ with you at all times.",ans:"pass"}],
+ {t:"info",h:"Listening: Project negotiation",p:"Listen to a discussion between a project coordinator and a supplier. Identify the disagreement, the proposed compromise and the final decision.",say:"Coordinator: We appreciate your proposal, but the total cost is above our approved budget. Supplier: I understand, although the quotation already includes installation and technical support. Coordinator: Could you reduce the installation fee if we agree to a two-year maintenance contract? Supplier: That would be possible, provided that the first payment is made before the end of this month. Coordinator: We can arrange an initial payment of sixty per cent, with the balance paid after installation and inspection. Supplier: I can accept those terms, but I would like the inspection to be completed within ten working days. Coordinator: Agreed. We will include the payment schedule and inspection deadline in the written contract."},
+ {t:"mcq",q:"What is the main disagreement between the two speakers?",o:["The total cost exceeds the approved budget","The supplier refuses to provide technical support","The coordinator wants to cancel the project"],a:0},
+ {t:"mcq",q:"What does the coordinator offer in exchange for a lower installation fee?",o:["A two-year maintenance contract","A larger office","An immediate full payment"],a:0},
+ {t:"mcq",q:"What condition does the supplier impose?",o:["The first payment must be made before the end of the month","The project must be cancelled","The inspection must take place after six months"],a:0},
+ {t:"mcq",q:"How will the payment be organised?",o:["Sixty per cent initially and the balance after inspection","The entire amount after one year","Three equal payments before installation"],a:0},
+ {t:"mcq",q:"What is the purpose of including the conditions in a written contract?",o:["To formally record the agreement and deadlines","To avoid communicating with the supplier","To increase the original quotation"],a:0},
+ {t:"mcq",q:"What is the final outcome of the discussion?",o:["Both parties reach a compromise","The supplier rejects every proposal","The coordinator withdraws the project"],a:0},
+ {t:"dict",q:"Listen and write the exact sentence.",say:"We will include the payment schedule and inspection deadline in the written contract.",ans:"We will include the payment schedule and inspection deadline in the written contract"},
+ {t:"gap",q:"Listen and complete the missing word.",say:"The inspection is to be completed within ten working days.",show:"The inspection is to be completed within ten ___ days.",ans:"working"}
+],
 "2.L.4":[
- {t:"info",h:"Écoutez la formation",p:"Un formateur parle d’agriculture moderne à un groupe de paysans. Écoutez autant de fois que nécessaire, puis répondez.",say:"Welcome to this training on modern farming. Today we will talk about three important points. First, choose good seeds, because they give a better harvest. Second, water your crops early in the morning or late in the evening to reduce water loss. Third, use natural fertiliser, such as compost, to protect the soil. If you follow these steps, you can increase your yield by thirty percent in one season."},
- {t:"mcq",q:"Combien de points importants sont présentés ?",o:["Deux","Trois","Cinq"],a:1},
- {t:"mcq",q:"Quand faut-il arroser les cultures ?",o:["À midi","Tôt le matin ou tard le soir","Seulement la nuit"],a:1},
- {t:"mcq",q:"Vrai ou faux : le compost aide à protéger le sol.",o:["Vrai","Faux"],a:0},
- {t:"mcq",q:"De combien le rendement peut-il augmenter ?",o:["10 %","20 %","30 %"],a:2},
- {t:"dict",q:"Écoutez et écrivez ce que vous entendez.",say:"Choose good seeds, because they give a better harvest.",ans:"Choose good seeds because they give a better harvest"},
- {t:"gap",q:"Écoutez et complétez le mot manquant.",say:"Use natural fertiliser, such as compost, to protect the soil.",show:"Use natural fertiliser, such as compost, to protect the ___.",ans:"soil"}],
-  "2.S.0":[
- {t:"info",h:"Situation",p:"Vous voulez acheter en gros pour votre commerce. Négociez en anglais, avec des phrases complètes."},
- {t:"speak",q:"I see you are interested in a large order. How many bags of rice do you need?",say:"I see you are interested in a large order. How many bags of rice do you need?",kw:["need","bags","fifty","twenty","thirty","hundred","forty","order","shop"],min:2,model:"I need fifty bags of rice for my shop."},
- {t:"speak",q:"The price is twenty thousand francs per bag. What do you say?",say:"The price is twenty thousand francs per bag. What do you say?",kw:["discount","cheaper","reduce","lower","price","expensive","better","less","bulk","large","order"],min:2,model:"That is a high price for a large order. Can you give me a better price?"},
- {t:"speak",q:"I can offer you eighteen thousand. Is that acceptable?",say:"I can offer you eighteen thousand. Is that acceptable?",kw:["accept","deal","fine","agree","okay","deliver","delivery","pay","payment","offer","thousand"],min:2,model:"I accept your offer if you deliver the bags to my shop."},
- {t:"speak",q:"How would you like to pay, and when should we deliver?",say:"How would you like to pay, and when should we deliver?",kw:["pay","cash","mobile","money","transfer","wave","deliver","delivery","monday","tuesday","friday","week","tomorrow","days"],min:2,model:"I will pay by mobile money, and please deliver on Friday."}],
+ {t:"info",h:"Listening: Conference presentation",p:"Listen to an extract from an international conference on leadership and sustainable development. Identify the speaker's main ideas and recommendations.",say:"Ladies and gentlemen, sustainable development is not simply a question of economic growth. It also requires strong institutions, responsible leadership and equal opportunities. In many developing countries, young people represent a significant proportion of the population, yet they often face limited access to quality education and decent employment. Governments alone cannot address these challenges. The private sector, civil society and educational institutions must work together. Furthermore, investment programmes should be evaluated not only by the amount of money spent but also by their long-term social impact. A successful development strategy must therefore combine economic ambition with transparency, accountability and meaningful participation from local communities."},
+ {t:"mcq",q:"According to the speaker, sustainable development involves more than economic growth.",o:["True","False"],a:0},
+ {t:"mcq",q:"What challenge facing young people is mentioned?",o:["Limited access to quality education and decent employment","Too many international holidays","A lack of interest in technology"],a:0},
+ {t:"mcq",q:"Why does the speaker say governments alone cannot solve these challenges?",o:["Other sectors and institutions must also contribute","Governments have no responsibility for development","Private companies should make every public decision"],a:0},
+ {t:"mcq",q:"How should investment programmes be evaluated?",o:["By their long-term social impact as well as expenditure","Only by the amount of money spent","By the number of speeches delivered"],a:0},
+ {t:"mcq",q:"What does 'accountability' most nearly mean in this context?",o:["Being responsible for decisions and their consequences","Avoiding public questions","Increasing the number of employees"],a:0},
+ {t:"mcq",q:"Which statement best summarises the speaker's message?",o:["Sustainable development requires cooperation, responsible leadership and community participation","Economic growth automatically solves every social problem","Only governments should participate in development"],a:0},
+ {t:"dict",q:"Listen and write the exact sentence.",say:"Governments alone cannot address these challenges.",ans:"Governments alone cannot address these challenges"},
+ {t:"gap",q:"Listen and complete the missing word.",say:"A successful development strategy must combine economic ambition with transparency and accountability.",show:"A successful development strategy must combine economic ambition with transparency and ___.",ans:"accountability"}
+],
+"2.S.0":[
+ {t:"info",h:"Professional negotiation",p:"You represent a local company negotiating a partnership with an international supplier. Defend your interests, justify your proposals and try to reach a mutually beneficial agreement."},
+ {t:"speak",q:"Your company wants to establish a long-term partnership. Explain what your company can offer to the supplier.",say:"Your company wants to establish a long-term partnership. Explain what your company can offer to the supplier.",kw:["company","partnership","experience","market","customers","distribution","reliable","network","commitment","opportunity"],min:3,model:"Our company has extensive experience in the local market. We can offer a reliable distribution network, strong customer relationships and a long-term commitment."},
+ {t:"speak",q:"The supplier says your proposed order is too small. Persuade them to reconsider.",say:"The supplier says your proposed order is too small. Persuade them to reconsider.",kw:["understand","however","gradually","increase","demand","potential","initial","order","growth","commitment","future"],min:3,model:"I understand your concern. However, we would prefer to begin with a smaller order and gradually increase the quantities as demand grows."},
+ {t:"speak",q:"The supplier refuses to reduce the price. Propose another way to make the agreement more attractive.",say:"The supplier refuses to reduce the price. Propose another way to make the agreement more attractive.",kw:["instead","payment","delivery","discount","warranty","training","transport","terms","alternative","benefit"],min:3,model:"If a price reduction is not possible, could you offer free delivery, an extended warranty or more flexible payment terms instead?"},
+ {t:"speak",q:"The supplier offers a final proposal. State your conditions before accepting the agreement.",say:"The supplier offers a final proposal. State your conditions before accepting the agreement.",kw:["accept","provided","condition","agreement","quality","delivery","deadline","payment","written","guarantee","confirm"],min:3,model:"We are prepared to accept the proposal, provided that the delivery deadlines and product quality are guaranteed in the written agreement."}
+],
 "2.S.1":[
- {t:"info",h:"Situation",p:"Vous êtes le gérant du restaurant. Un client mécontent se plaint. Répondez poliment en anglais."},
- {t:"speak",q:"Excuse me, I have been waiting for an hour and my food has not arrived!",say:"Excuse me, I have been waiting for an hour and my food has not arrived!",kw:["sorry","apologise","apologize","apology","wait","waiting","delay","understand"],min:2,model:"I am very sorry for the long wait. I understand your frustration."},
- {t:"speak",q:"And the soup you brought me is cold.",say:"And the soup you brought me is cold.",kw:["sorry","replace","new","fresh","hot","change","another","bring","kitchen","immediately","right away"],min:2,model:"I will replace it immediately and bring you a fresh, hot soup."},
- {t:"speak",q:"This is unacceptable. I want to speak to the manager.",say:"This is unacceptable. I want to speak to the manager.",kw:["manager","myself","help","assist","solution","sorry","how can","speaking"],min:2,model:"I am the manager. How can I help you?"},
- {t:"speak",q:"What are you going to do about it?",say:"What are you going to do about it?",kw:["free","discount","offer","compensate","apologise","apologize","next","meal","drink","refund","dessert","complimentary"],min:2,model:"We would like to offer you a free dessert and a discount on your next visit."}],
+ {t:"info",h:"Managing a professional crisis",p:"You are the communication manager of a company. A serious service failure has affected several customers. Explain the situation, respond professionally and propose solutions."},
+ {t:"speak",q:"A journalist asks why your company failed to provide the service promised to customers. Give a professional explanation.",say:"A journalist asks why your company failed to provide the service promised to customers. Give a professional explanation.",kw:["issue","failure","technical","problem","unexpected","delay","responsibility","investigation","situation","service","customers"],min:3,model:"We experienced an unexpected technical problem that disrupted our service. We take full responsibility and have launched an investigation to identify the causes."},
+ {t:"speak",q:"A customer says your apology is not enough. Explain what concrete action your company will take.",say:"A customer says your apology is not enough. Explain what concrete action your company will take.",kw:["understand","concern","compensate","refund","replace","solution","immediately","support","correct","prevent"],min:3,model:"I understand your concern. We will compensate affected customers, restore the service and introduce additional measures to prevent a similar incident."},
+ {t:"speak",q:"Your employees are worried about losing their jobs. Address their concerns during a staff meeting.",say:"Your employees are worried about losing their jobs. Address their concerns during a staff meeting.",kw:["team","understand","concern","honest","transparent","commitment","support","information","together","future","confidence"],min:3,model:"I understand your concerns, and I want to be transparent with you. Our priority is to resolve this situation while protecting our team and rebuilding confidence."},
+ {t:"speak",q:"A journalist asks what your company has learned from this crisis. Explain the lessons and future improvements.",say:"A journalist asks what your company has learned from this crisis. Explain the lessons and future improvements.",kw:["lesson","communication","planning","prevention","training","monitoring","improve","system","transparency","future","responsibility"],min:3,model:"This crisis has shown us the importance of effective communication and risk management. We will improve our monitoring systems, train our staff and strengthen our emergency procedures."}
+],
 "2.S.2":[
- {t:"info",h:"Situation",p:"Vous avez vu un accident. Un policier recueille votre témoignage. Répondez en anglais avec des phrases complètes."},
- {t:"speak",q:"Please state your name and tell me where you were when the accident happened.",say:"Please state your name and tell me where you were when the accident happened.",kw:["name","was","near","standing","walking","street","road","junction","market","crossing"],min:2,model:"My name is Awa Toure and I was standing near the market junction."},
- {t:"speak",q:"What exactly did you see?",say:"What exactly did you see?",kw:["saw","car","motorbike","truck","taxi","hit","crash","collided","speed","fast","pedestrian","bus"],min:2,model:"I saw a motorbike hit a car at high speed."},
- {t:"speak",q:"Can you describe the driver?",say:"Can you describe the driver?",kw:["man","woman","tall","short","wearing","shirt","wore","young","old","black","blue","white","beard","hat","helmet"],min:2,model:"He was a tall young man wearing a blue shirt and a helmet."},
- {t:"speak",q:"Did anyone help the injured people?",say:"Did anyone help the injured people?",kw:["called","ambulance","hospital","helped","yes","people","police","first aid","injured"],min:2,model:"Yes, some people called an ambulance and helped the injured."}],
+ {t:"info",h:"Giving a detailed witness statement",p:"You witnessed a road incident. A police investigator is collecting your statement. Give precise information, distinguish facts from assumptions and explain what happened clearly."},
+ {t:"speak",q:"Describe your location and explain what you were doing before the incident.",say:"Describe your location and explain what you were doing before the incident.",kw:["standing","walking","waiting","near","junction","crossing","market","road","vehicle","moment","before"],min:3,model:"I was waiting near the main junction, approximately twenty metres from the pedestrian crossing. I was returning from the market when I noticed the vehicles approaching."},
+ {t:"speak",q:"Explain the sequence of events you observed, using precise details.",say:"Explain the sequence of events you observed, using precise details.",kw:["suddenly","vehicle","approached","turned","braked","collision","afterwards","before","direction","impact","road"],min:3,model:"A motorcycle approached the junction while a car was turning. Suddenly, the motorcycle appeared to lose control and collided with the side of the car."},
+ {t:"speak",q:"The investigator asks whether you are certain the motorcyclist was speeding. Explain the limits of what you observed.",say:"The investigator asks whether you are certain the motorcyclist was speeding. Explain the limits of what you observed.",kw:["cannot","certain","estimate","appeared","seemed","distance","speed","observed","assume","actually","evidence"],min:3,model:"I cannot be completely certain about the speed because I did not have a measuring device. However, the motorcycle appeared to be travelling faster than the other vehicles."},
+ {t:"speak",q:"Explain what happened immediately after the collision and what assistance was provided.",say:"Explain what happened immediately after the collision and what assistance was provided.",kw:["immediately","people","gathered","called","ambulance","emergency","police","assisted","injured","first aid","arrived"],min:3,model:"Immediately after the collision, several people gathered around the scene. One person called the emergency services while others assisted the injured until help arrived."}
+],
 "2.S.3":[
- {t:"info",h:"Situation",p:"Vous passez un entretien d’embauche. Répondez en anglais avec des phrases complètes."},
- {t:"speak",q:"Tell me about yourself.",say:"Tell me about yourself.",kw:["my name","i am","i have","experience","years","work","worked","student","graduated","graduate","degree","studied"],min:2,model:"I am a graduate with three years of experience in customer service."},
- {t:"speak",q:"Why do you want to work for our company?",say:"Why do you want to work for our company?",kw:["because","want","company","opportunity","skills","grow","learn","team","passion","contribute","goals","career"],min:2,model:"I want to work here because I can use my skills and grow in a great team."},
- {t:"speak",q:"What are your greatest strengths?",say:"What are your greatest strengths?",kw:["strength","strengths","hard","working","organised","organized","reliable","honest","team","fast","learner","patient","communication","skills"],min:2,model:"My strengths are that I am organised, reliable and a fast learner."},
- {t:"speak",q:"Where do you see yourself in five years?",say:"Where do you see yourself in five years?",kw:["five","years","manager","senior","position","career","grow","lead","team","responsibility","future","promoted","expert"],min:2,model:"In five years, I see myself as a team leader with more responsibility."},
- {t:"speak",q:"Do you have any questions for us?",say:"Do you have any questions for us?",kw:["question","salary","hours","working","training","team","start","when","what","how","opportunities"],min:2,model:"Yes, what are the working hours and when could I start?"}],
+ {t:"info",h:"Executive job interview",p:"You are applying for a senior management position in an international organisation. Demonstrate leadership, critical thinking and professional communication."},
+ {t:"speak",q:"Introduce yourself and explain how your professional experience has prepared you for this leadership position.",say:"Introduce yourself and explain how your professional experience has prepared you for this leadership position.",kw:["experience","leadership","professional","management","responsibility","developed","skills","achievements","team","position","background"],min:3,model:"My professional background has allowed me to develop strong leadership and management skills. I have coordinated teams, managed complex responsibilities and delivered measurable results."},
+ {t:"speak",q:"Describe a difficult professional decision you had to make and explain how you handled it.",say:"Describe a difficult professional decision you had to make and explain how you handled it.",kw:["challenge","decision","situation","analysed","considered","options","evidence","consequences","solution","result","responsibility"],min:3,model:"I once had to reorganise a team facing serious performance problems. I analysed the situation, consulted the staff and introduced clear objectives. As a result, productivity improved significantly."},
+ {t:"speak",q:"How would you manage a conflict between two experienced employees who disagree about an important project?",say:"How would you manage a conflict between two experienced employees who disagree about an important project?",kw:["listen","both","perspectives","understand","conflict","evidence","discussion","objectives","compromise","solution","respect"],min:3,model:"I would listen carefully to both employees, identify the source of the disagreement and encourage a constructive discussion. My priority would be to find a solution that supports the project objectives."},
+ {t:"speak",q:"The interview panel asks how you would improve the organisation during your first year. Present your priorities.",say:"The interview panel asks how you would improve the organisation during your first year. Present your priorities.",kw:["firstly","assess","evaluate","staff","resources","communication","efficiency","strategy","objectives","monitor","progress"],min:3,model:"Firstly, I would assess the organisation's current performance. Secondly, I would identify operational weaknesses and consult employees. Finally, I would implement a realistic strategy and monitor progress through measurable objectives."}
+],
 "2.S.4":[
- {t:"info",h:"Situation",p:"Vous présentez votre région à un groupe de touristes. Répondez en anglais avec des phrases complètes."},
- {t:"speak",q:"Welcome! Can you tell us where we are and what your region is known for?",say:"Welcome! Can you tell us where we are and what your region is known for?",kw:["region","known","famous","city","town","village","north","south","east","west","cocoa","coffee","culture","market","markets","beach","festival","festivals","food"],min:2,model:"Welcome to my region. It is famous for its markets, its food and its festivals."},
- {t:"speak",q:"What is the traditional food we should try?",say:"What is the traditional food we should try?",kw:["try","traditional","food","dish","rice","fish","yam","cassava","plantain","plantains","fufu","sauce","stew","spicy","delicious"],min:2,model:"You should try the traditional dish of grilled fish with cassava and spicy sauce."},
- {t:"speak",q:"What is the best way to travel around the region?",say:"What is the best way to travel around the region?",kw:["bus","taxi","motorbike","car","train","walk","walking","bike","public","transport","minibus","drive","best","easy","cheap"],min:2,model:"The best way is to take a minibus or a taxi, because it is cheap and easy."},
- {t:"speak",q:"Is there any advice you would give to visitors?",say:"Is there any advice you would give to visitors?",kw:["advice","water","sun","hat","respect","culture","customs","safe","careful","bargain","dress","local","people","money","ask","should","must","remember"],min:2,model:"You should respect local customs and always drink enough water."}],
- "2.R.0":[
- {t:"info",h:"Lisez l’appel aux dons",p:"<b>Ramadan charity appeal</b><br>As the holy month approaches, the mosque committee is launching a campaign to support vulnerable families in our neighbourhood. Our goal is to raise two million FCFA to provide food parcels for two hundred households. Every contribution, however small, will make a real difference. Donations can be made after Friday prayers or through mobile money. All funds will be managed transparently, and a financial report will be published at the end of the month. May your generosity be rewarded."},
- {t:"mcq",q:"Vrai ou faux : le but est de collecter deux millions de FCFA.",o:["Vrai","Faux"],a:0},
- {t:"mcq",q:"Vrai ou faux : les dons ne peuvent se faire qu’en espèces.",o:["Vrai","Faux"],a:1},
- {t:"match",q:"Reliez chaque mot anglais à son sens en français.",p:[["households","ménages"],["raise","collecter"],["funds","fonds"],["transparently","en toute transparence"],["rewarded","récompensée"]]},
- {t:"mcq",q:"Combien de foyers recevront un colis alimentaire ?",o:["100","200","2 000"],a:1},
- {t:"mcq",q:"Que sera publié à la fin du mois ?",o:["Un rapport financier","Une liste des donateurs","Un calendrier de prière"],a:0}],
+ {t:"info",h:"Promoting a region internationally",p:"You are representing your region at an international tourism conference. Persuade potential visitors and investors to discover your region while presenting its culture, opportunities and challenges."},
+ {t:"speak",q:"Introduce your region and explain what makes it culturally and historically distinctive.",say:"Introduce your region and explain what makes it culturally and historically distinctive.",kw:["region","heritage","tradition","history","culture","community","identity","festivals","craftsmanship","landmarks","diversity"],min:3,model:"My region has a rich cultural heritage, reflected in its traditional festivals, local craftsmanship and strong community values. These traditions make it a distinctive destination."},
+ {t:"speak",q:"An international visitor asks what experiences they should not miss. Recommend activities and justify your choices.",say:"An international visitor asks what experiences they should not miss. Recommend activities and justify your choices.",kw:["recommend","experience","visit","discover","traditional","market","food","festival","landscape","community","because"],min:3,model:"I would strongly recommend visiting traditional markets and attending local festivals because they offer visitors an authentic understanding of our culture and everyday life."},
+ {t:"speak",q:"A potential investor asks why your region deserves investment. Present its economic opportunities.",say:"A potential investor asks why your region deserves investment. Present its economic opportunities.",kw:["investment","opportunity","agriculture","tourism","business","market","resources","workforce","infrastructure","potential","development"],min:3,model:"Our region offers considerable investment opportunities, particularly in agriculture, tourism and small businesses. It also has a growing workforce and significant potential for sustainable economic development."},
+ {t:"speak",q:"A visitor raises concerns about transport, infrastructure and environmental protection. Respond and propose improvements.",say:"A visitor raises concerns about transport, infrastructure and environmental protection. Respond and propose improvements.",kw:["challenge","infrastructure","transport","environment","sustainable","investment","improve","responsible","protect","development","community"],min:3,model:"These are legitimate concerns. Improving transport infrastructure must go hand in hand with environmental protection. We need responsible investment, better planning and the active participation of local communities."}
+],
+"2.R.0":[
+ {t:"info",h:"Reading: A community charity appeal",p:"<b>Beyond Charity: Building Long-Term Community Support</b><br><br>As the holy month approaches, the Community Development Committee is launching a campaign to support vulnerable households. Its immediate objective is to raise two million FCFA to provide food parcels for two hundred families. However, the organisers insist that emergency assistance should not replace long-term solutions to poverty.<br><br>In addition to financial donations, volunteers are invited to contribute their time by helping with food distribution and identifying households in need. Donations may be made after Friday prayers or through mobile money. To maintain public confidence, the committee has promised to publish a detailed financial report at the end of the campaign.<br><br>Although some residents question whether the target is realistic, the organisers believe that collective action can achieve meaningful results. They argue that solidarity should not be measured only by the amount of money contributed, but also by the willingness to support others."},
+ {t:"mcq",q:"What is the main purpose of the campaign?",o:["To provide immediate assistance while encouraging community solidarity","To replace all government social programmes","To collect money for the construction of a mosque"],a:0},
+ {t:"mcq",q:"What does the expression 'should not replace long-term solutions' suggest?",o:["Emergency assistance alone cannot solve poverty permanently","Food donations are unnecessary","The campaign must continue only during Ramadan"],a:0},
+ {t:"mcq",q:"Why has the committee promised to publish a financial report?",o:["To demonstrate transparency and maintain public confidence","To advertise its members","To increase the price of food parcels"],a:0},
+ {t:"match",q:"Match each expression with its closest meaning in French.",p:[["vulnerable households","ménages vulnérables"],["immediate objective","objectif immédiat"],["public confidence","confiance du public"],["collective action","action collective"],["solidarity","solidarité"]]},
+ {t:"mcq",q:"What can be inferred about the organisers' understanding of generosity?",o:["It includes both financial and voluntary contributions","It depends exclusively on wealth","It should be limited to religious activities"],a:0},
+ {t:"mcq",q:"Which statement best expresses the author's message?",o:["Community support requires both immediate help and lasting commitment","Financial donations are the only effective form of assistance","Charity campaigns are always unsuccessful"],a:0},
+ {t:"mcq",q:"What is the tone of the final paragraph?",o:["Encouraging and persuasive","Angry and threatening","Sarcastic and dismissive"],a:0}
+],
 "2.R.1":[
- {t:"info",h:"Lisez le résumé",p:"<b>Sermon summary: the power of forgiveness</b><br>This Sunday, Pastor Samuel spoke about forgiveness as a path to peace. He explained that holding on to anger harms us more than it harms others. Using the story of two neighbours who had quarrelled for years, he showed that a simple apology can restore trust. He urged the congregation to forgive family members, colleagues and even strangers, and to begin each day with a grateful heart. The service ended with a collective prayer for unity in our community."},
- {t:"mcq",q:"Vrai ou faux : selon le pasteur, la colère nous fait plus de mal qu’aux autres.",o:["Vrai","Faux"],a:0},
- {t:"mcq",q:"Vrai ou faux : l’histoire raconte la dispute de deux frères.",o:["Vrai","Faux"],a:1},
- {t:"match",q:"Reliez chaque mot anglais à son sens en français.",p:[["forgiveness","pardon"],["anger","colère"],["apology","excuse"],["congregation","assemblée"],["trust","confiance"]]},
- {t:"mcq",q:"Comment le culte s’est-il terminé ?",o:["Par une prière collective pour l’unité","Par un chant","Par une collecte"],a:0},
- {t:"mcq",q:"Quel conseil le pasteur donne-t-il pour commencer la journée ?",o:["Avec un cœur reconnaissant","En faisant du sport","En lisant le journal"],a:0}],
+ {t:"info",h:"Reading: Opinion article",p:"<b>Forgiveness: Strength or Weakness?</b><br><br>In many societies, forgiveness is regarded as a moral virtue. Yet, some people interpret it as a sign of weakness, particularly when the offence has caused serious harm. This misunderstanding raises an important question: does forgiving someone mean accepting their behaviour?<br><br>Forgiveness does not necessarily mean forgetting an offence or allowing the same person to cause further harm. Rather, it can be a personal decision to release resentment and move forward. A person may forgive someone while still establishing clear boundaries and seeking justice where necessary.<br><br>Consider two neighbours who have been involved in a dispute for several years. Their disagreement has affected their families and divided the community. An honest apology may open the door to reconciliation, but rebuilding trust will require consistent actions over time.<br><br>Ultimately, forgiveness should not be forced. It is a personal process that may require patience, reflection and emotional maturity. When combined with accountability, it can contribute to healthier relationships and more peaceful communities."},
+ {t:"mcq",q:"What central question does the author explore?",o:["Whether forgiveness is a form of weakness or a constructive choice","Whether people should avoid all disagreements","Whether justice is more important than education"],a:0},
+ {t:"mcq",q:"According to the article, forgiving someone necessarily means forgetting the offence.",o:["True","False"],a:1},
+ {t:"mcq",q:"What does 'establishing clear boundaries' mean in this context?",o:["Setting limits to protect oneself","Ending every relationship permanently","Refusing to communicate with anyone"],a:0},
+ {t:"match",q:"Match the expressions with their French meanings.",p:[["resentment","ressentiment"],["reconciliation","réconciliation"],["accountability","responsabilité"],["boundaries","limites"],["emotional maturity","maturité émotionnelle"]]},
+ {t:"mcq",q:"Why does the author mention the two neighbours?",o:["To illustrate how unresolved conflict affects a community","To prove that all disputes are easy to resolve","To explain the legal process of inheritance"],a:0},
+ {t:"mcq",q:"Which statement best reflects the author's position?",o:["Forgiveness can promote peace, but it should not remove personal boundaries or accountability","Forgiveness requires people to accept every form of mistreatment","Apologies automatically restore trust"],a:0},
+ {t:"mcq",q:"What is the author's main purpose?",o:["To challenge a common misconception and present a balanced view","To tell a fictional story for entertainment","To persuade readers to avoid legal action"],a:0}
+],
 "2.R.2":[
- {t:"info",h:"Lisez la critique",p:"<b>Film review: The Last Harvest ★★★★☆</b><br>Set in a small farming village, this moving drama follows a young woman who returns home to save her family’s land from a powerful developer. The acting is outstanding, particularly that of the lead actress, whose performance is both subtle and powerful. The cinematography captures the beauty of the countryside, although the pacing slows down in the middle of the film. Despite this minor flaw, the story is thought-provoking and the ending is deeply satisfying. Highly recommended for anyone who enjoys character-driven cinema."},
- {t:"mcq",q:"Vrai ou faux : l’histoire se déroule dans une grande ville.",o:["Vrai","Faux"],a:1},
- {t:"mcq",q:"Vrai ou faux : le critique trouve le rythme parfait tout au long du film.",o:["Vrai","Faux"],a:1},
- {t:"match",q:"Reliez chaque mot anglais à son sens en français.",p:[["cinematography","photographie"],["pacing","rythme"],["flaw","défaut"],["outstanding","remarquable"],["thought-provoking","qui donne à réfléchir"]]},
- {t:"mcq",q:"Quel est le défaut du film selon le critique ?",o:["Le rythme ralentit au milieu","Le jeu des acteurs","La fin"],a:0},
- {t:"mcq",q:"À qui le critique recommande-t-il le film ?",o:["À ceux qui aiment les films centrés sur les personnages","Aux enfants","Aux fans de films d’action"],a:0}],
+ {t:"info",h:"Reading: Critical film review",p:"<b>The Last Harvest: A Story of Land, Identity and Resistance ★★★★☆</b><br><br>Set in a rural farming community, The Last Harvest follows Mariam, a young agricultural engineer who returns to her ancestral village after learning that a private developer intends to acquire her family's farmland. What initially appears to be a personal struggle gradually develops into a wider examination of land ownership, economic inequality and cultural identity.<br><br>The lead actress delivers a remarkably convincing performance. Her character is neither presented as a flawless heroine nor as a helpless victim. Instead, she is portrayed as a determined individual whose decisions sometimes create new difficulties. This complexity makes her journey believable.<br><br>The cinematography is particularly impressive. Wide shots of the countryside contrast with scenes of crowded administrative offices, reinforcing the tension between traditional community life and modern economic interests. Nevertheless, the film loses momentum in its middle section, where several conversations repeat ideas already introduced.<br><br>Despite this weakness, the final scenes are emotionally satisfying without offering an unrealistically simple solution. The film invites viewers to consider who benefits from development and whose voices are ignored. It is highly recommended for audiences interested in socially conscious cinema."},
+ {t:"mcq",q:"What broader issue does the film explore through Mariam's personal struggle?",o:["The relationship between economic development, land ownership and identity","The difficulties of becoming a famous actress","The competition between international film companies"],a:0},
+ {t:"mcq",q:"Why does the reviewer describe Mariam as neither a flawless heroine nor a helpless victim?",o:["To emphasise the complexity and realism of her character","To suggest that the actress performs poorly","To show that the character has no influence on events"],a:0},
+ {t:"match",q:"Match the vocabulary with its meaning in French.",p:[["ancestral","ancestral"],["inequality","inégalité"],["momentum","dynamisme"],["convincing","convaincant"],["socially conscious","socialement engagé"]]},
+ {t:"mcq",q:"What is the function of the contrast between the countryside and administrative offices?",o:["It highlights the tension between traditional life and modern economic interests","It proves that the film was shot in two different countries","It suggests that the countryside is always more prosperous"],a:0},
+ {t:"mcq",q:"What is the main criticism made by the reviewer?",o:["Some conversations in the middle section are repetitive","The main actress lacks talent","The ending is completely unrealistic"],a:0},
+ {t:"mcq",q:"What does the question 'whose voices are ignored' encourage viewers to consider?",o:["Whether affected communities are included in development decisions","Whether actors should participate in politics","Whether film reviews should be shorter"],a:0},
+ {t:"mcq",q:"Which best describes the reviewer's attitude?",o:["Generally positive but willing to acknowledge weaknesses","Entirely negative and dismissive","Uninterested and indifferent"],a:0}
+],
 "2.R.3":[
- {t:"info",h:"Lisez le rapport",p:"<b>Annual report: Greenfield Farmers’ Cooperative</b><br>This year, the cooperative registered 120 members, an increase of 20 per cent. Total maize production reached 300 tonnes, compared with 240 tonnes last year, thanks to improved seeds and better training. However, irregular rainfall reduced the cassava harvest by ten per cent. The cooperative also opened a small storage warehouse, which reduced post-harvest losses. Next year, the committee plans to buy a shared tractor and to negotiate better prices with buyers."},
- {t:"mcq",q:"Vrai ou faux : la production de maïs a diminué.",o:["Vrai","Faux"],a:1},
- {t:"mcq",q:"Vrai ou faux : la coopérative compte maintenant 120 membres.",o:["Vrai","Faux"],a:0},
- {t:"match",q:"Reliez chaque mot anglais à son sens en français.",p:[["rainfall","précipitations"],["warehouse","entrepôt"],["buyers","acheteurs"],["shared","partagé"],["losses","pertes"]]},
- {t:"mcq",q:"Pourquoi la récolte de manioc a-t-elle baissé ?",o:["À cause de pluies irrégulières","À cause d’un manque de graines","À cause d’une maladie"],a:0},
- {t:"mcq",q:"Que prévoit le comité pour l’année prochaine ?",o:["Acheter un tracteur partagé","Fermer l’entrepôt","Réduire le nombre de membres"],a:0}],
+ {t:"info",h:"Reading: Agricultural development report",p:"<b>Annual Performance Report: Greenfield Farmers' Cooperative</b><br><br>The Greenfield Farmers' Cooperative recorded significant progress during the current agricultural year. Membership increased from 100 to 120, representing a 20 per cent rise. Maize production also grew from 240 to 300 tonnes, largely due to the introduction of improved seeds and practical training sessions.<br><br>However, the results were not equally positive across all crops. Cassava production fell by 10 per cent following irregular rainfall. The report notes that the cooperative's dependence on rain-fed agriculture continues to expose farmers to climate-related risks.<br><br>One important achievement was the opening of a shared storage warehouse. This facility helped reduce post-harvest losses and enabled members to store their produce until market conditions became more favourable.<br><br>Despite these improvements, farmers still face challenges, including limited access to credit and fluctuations in market prices. For the coming year, the committee intends to purchase a shared tractor, strengthen irrigation facilities and negotiate better prices with buyers.<br><br>The report concludes that sustainable progress will depend not only on increasing production but also on improving resilience, financial management and access to markets."},
+ {t:"mcq",q:"What is the main achievement highlighted in the report?",o:["Growth in membership and maize production","A complete elimination of agricultural risks","A significant decrease in all production costs"],a:0},
+ {t:"mcq",q:"What does the 20 per cent increase in membership indicate?",o:["The cooperative has grown from 100 to 120 members","The cooperative has lost 20 members","Every farmer has increased production by 20 per cent"],a:0},
+ {t:"match",q:"Match the expressions with their French meanings.",p:[["rain-fed agriculture","agriculture pluviale"],["post-harvest losses","pertes après récolte"],["market conditions","conditions du marché"],["fluctuations","fluctuations"],["resilience","résilience"]]},
+ {t:"mcq",q:"Why is the cooperative still vulnerable despite higher maize production?",o:["Its dependence on rainfall exposes it to climate-related risks","It has stopped using improved seeds","It has too many storage warehouses"],a:0},
+ {t:"mcq",q:"What is the likely economic benefit of the storage warehouse?",o:["Farmers can avoid selling all their produce immediately","Farmers no longer need to transport their products","The cooperative can stop negotiating with buyers"],a:0},
+ {t:"mcq",q:"Which planned action directly addresses water-related agricultural risks?",o:["Strengthening irrigation facilities","Increasing membership fees","Reducing storage capacity"],a:0},
+ {t:"mcq",q:"What is the main conclusion of the report?",o:["Long-term agricultural progress requires production, resilience and better market access","Higher production alone guarantees sustainable development","Farmers should abandon traditional crops"],a:0}
+],
 "2.R.4":[
- {t:"info",h:"Lisez le compte rendu",p:"<b>Court report: land dispute settled</b><br>The District Court yesterday ruled in favour of Mr Sow in a long-running dispute over a plot of land. The court found that the documents presented by the defendant were not valid and that Mr Sow had inherited the land from his late father. The judge ordered the defendant to pay court costs and to leave the land within thirty days. The defendant has the right to appeal the decision within two weeks. Both parties were reminded that peaceful relations between neighbours remain essential."},
- {t:"mcq",q:"Vrai ou faux : le tribunal a donné raison à M. Sow.",o:["Vrai","Faux"],a:0},
- {t:"mcq",q:"Vrai ou faux : le défendeur doit quitter le terrain sous deux semaines.",o:["Vrai","Faux"],a:1},
- {t:"match",q:"Reliez chaque mot anglais à son sens en français.",p:[["ruled","a statué"],["inherited","a hérité"],["appeal","faire appel"],["costs","frais"],["valid","valable"]]},
- {t:"mcq",q:"Dans quel délai peut-on faire appel ?",o:["Deux semaines","Trente jours","Un an"],a:0},
- {t:"mcq",q:"Pourquoi le tribunal a-t-il écarté les documents du défendeur ?",o:["Ils n’étaient pas valables","Ils étaient en retard","Ils étaient illisibles"],a:0}],
-  "1.W.0":[
- {t:"info",h:"Comment écrire un email formel",p:"1. Objet clair (Subject)<br>2. Appel : <i>Dear Mr Kone,</i><br>3. Raison : <i>I am writing to…</i><br>4. Demande polie : <i>Could you please…?</i><br>5. Remerciement : <i>Thank you for your time.</i><br>6. Fin : <i>Yours sincerely,</i> + votre nom"},
- {t:"mcq",q:"Quelle est la bonne formule d’appel ?",o:["Hey you,","Dear Mr Kone,","Hello bro"],a:1},
- {t:"gap",q:"Complétez avec le mot manquant.",show:"I am writing ___ ask about the meeting.",ans:"to"},
- {t:"fix",q:"Corrigez : remettez les mots dans l’ordre et ajoutez le mot manquant. (Majuscules et ponctuation non évaluées.)",bad:"like I would have a meeting tomorrow",ans:"I would like to have a meeting tomorrow"},
- {t:"fix",q:"Corrigez la formule finale mal disposée.",bad:"Toure Awa sincerely Yours",ans:"Yours sincerely Awa Toure"}]
+ {t:"info",h:"Reading: Court report",p:"<b>District Court Ruling: A Long-Running Land Dispute</b><br><br>The District Court has ruled in favour of Mr Sow in a dispute concerning ownership of a plot of land. The case, which had remained unresolved for several years, involved competing claims supported by different documents.<br><br>According to the court's findings, Mr Sow had inherited the property from his late father. The defendant, however, presented documents that the court considered legally invalid. After examining the evidence, the judge recognised Mr Sow's ownership rights and ordered the defendant to pay the legal costs of the proceedings.<br><br>The ruling also requires the defendant to vacate the property within thirty days. Nevertheless, the defendant retains the right to appeal the decision within two weeks, in accordance with the applicable legal procedure.<br><br>Legal observers note that the decision illustrates the importance of reliable documentation in property disputes. They also emphasise that a court ruling does not automatically restore good relations between neighbours. Both parties have therefore been encouraged to avoid further confrontation and respect the legal process.<br><br>The case highlights the importance of proper land registration, accessible legal assistance and peaceful conflict resolution."},
+ {t:"mcq",q:"What was the central issue before the court?",o:["Determining the rightful owner of a plot of land","Deciding who should manage a farming cooperative","Resolving a disagreement about employment"],a:0},
+ {t:"mcq",q:"Why did the court reject the defendant's documents?",o:["They were considered legally invalid","They were written in a foreign language","They were submitted after the appeal period"],a:0},
+ {t:"match",q:"Match each legal expression with its French meaning.",p:[["ruling","décision judiciaire"],["proceedings","procédure judiciaire"],["vacate the property","libérer le terrain"],["appeal","faire appel"],["legal costs","frais de justice"]]},
+ {t:"mcq",q:"What does the defendant's right to appeal demonstrate?",o:["The legal process allows a party to challenge a court decision","The defendant has already won the case","The original ruling has automatically been cancelled"],a:0},
+ {t:"mcq",q:"What can be inferred from the final paragraph?",o:["Preventing land disputes requires both legal protection and peaceful conflict resolution","Court decisions always end personal disagreements","Land registration is unnecessary when families know each other"],a:0},
+ {t:"mcq",q:"Why does the article mention the importance of reliable documentation?",o:["To draw a broader lesson from the specific court case","To encourage people to destroy old property records","To suggest that verbal agreements are always sufficient"],a:0},
+ {t:"mcq",q:"Which statement best summarises the article?",o:["A court decision settled an ownership dispute while highlighting wider lessons about land rights and peaceful relations","A defendant was sentenced to imprisonment after refusing to leave a property","Two neighbours agreed to sell their land to a private company"],a:0}
+],
 };
-
 /* ===== Extension pédagogique : catalogue complet de 140 leçons =====
    Génération des leçons complémentaires à partir des thèmes du programme.
    Le moteur SASPay et les blocs de paiement situés après cette section restent intacts. */
@@ -815,7 +951,7 @@ var CONTENT={
       steps.push({t:"write",q:"Write a short paragraph (80–120 words) on this topic. Include an introduction, two supporting ideas and a conclusion.",ans:"A good paragraph introduces the topic, develops at least two relevant ideas with examples and ends with a clear conclusion. Use appropriate linking words and check grammar and spelling."});
     }
     return steps;
-  }
+    }
   [1,2].forEach(function(level){
     ["L","S","R","W"].forEach(function(skill){
       var target=level===1?12:20, current=LV[level].d[skill];
@@ -828,9 +964,8 @@ var CONTENT={
     });
   });
 })();
-
 /* Premium : paiement mobile money */
-var PAY={wa:"22675781979",price:"10 000 FCFA",methods:[
+var PAY={wa:"22671853753",price:"10000 FCFA",methods:[
  {n:"Orange Money",num:"22675781979"},
  {n:"Moov Money",num:"22671853753"},
  {n:"Wave",num:"XX XX XX XX XX"}]};
@@ -873,7 +1008,7 @@ premStatus();
 function supLink(){document.getElementById("sup").href="https://wa.me/"+PAY.wa;}
 supLink();
 render();
-  /* ===== Paiement automatique (Netlify + SasPay) ===== */
+/* ===== Paiement automatique (Netlify + SasPay) ===== */
 var PAYAPI="https://elu-paiement.netlify.app/.netlify/functions";
 (function(){
   var oldPm=document.getElementById("pm"),oldPay=document.getElementById("pay");
@@ -885,11 +1020,10 @@ var PAYAPI="https://elu-paiement.netlify.app/.netlify/functions";
    '<p class="small" style="margin:0 0 10px">Payez avec Orange Money ou Moov Money. Votre accès Premium est activé automatiquement après le paiement.</p>'+
    '<label for="apn" class="small" style="display:block;margin:0">Votre prénom</label><input id="apn" type="text" autocomplete="given-name" style="'+fs+'">'+
    '<label for="app" class="small" style="display:block;margin:0">Votre numéro (8 chiffres)</label><input id="app" type="tel" inputmode="tel" autocomplete="tel" placeholder="70 12 34 56" style="'+fs+'">'+
-   '<button id="apb" type="button" class="wa" style="border:0;width:100%;font:inherit;font-weight:700;cursor:pointer">Payer 10 000 FCFA</button>'+
+   '<button id="apb" type="button" class="wa" style="border:0;width:100%;font:inherit;font-weight:700;cursor:pointer">Payer 10000 FCFA</button>'+
    '<button id="apc" type="button" hidden style="margin-top:10px;width:100%;font:inherit;font-weight:700;padding:12px;border-radius:12px;border:2px solid var(--r);background:transparent;color:var(--ink);cursor:pointer">Vérifier mon paiement</button>'+
    '<p id="apm" class="small" aria-live="polite"></p>';
   oldPm.parentNode.insertBefore(box,oldPm);
-
   var OK="elu-order",apm=document.getElementById("apm"),apb=document.getElementById("apb"),apc=document.getElementById("apc");
   function msg(t){apm.textContent=t;}
   function getOrder(){try{return localStorage.getItem(OK)||"";}catch(e){return "";}}
@@ -925,11 +1059,9 @@ var PAYAPI="https://elu-paiement.netlify.app/.netlify/functions";
     }).catch(function(){apb.disabled=false;msg("Connexion impossible. Vérifiez votre réseau et réessayez.");});
   });
   apc.addEventListener("click",function(){poll(0);});
-
   Array.prototype.forEach.call(document.querySelectorAll(".ft p.small"),function(p){
     if(p.textContent.indexOf("Accès Premium.")===0)p.innerHTML="<b>Accès Premium.</b> Paiement unique, confirmé automatiquement. Conservez votre preuve de paiement : en cas de changement de téléphone, contactez le support pour retrouver votre accès.";
   });
-
   var m=location.search.match(/[?&]order=([0-9a-f-]{36})/i);
   if(m){setOrder(m[1]);try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}document.getElementById("premium").scrollIntoView();}
   if(isPrem()){refresh();}
