@@ -1642,5 +1642,16 @@ var PAYAPI="https://elu-paiement.netlify.app/.netlify/functions";
   else if(getOrder()){poll(0);}
 })();
 </script>
+<script>
+(function(){
+  if("serviceWorker" in navigator) window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js");});
+  var b=document.createElement("div");
+  b.style.cssText="display:none;position:sticky;top:0;z-index:50;background:#C98A12;color:#fff;font:700 14px system-ui;text-align:center;padding:8px";
+  b.textContent="Mode hors ligne : le micro et le paiement ont besoin d’internet.";
+  document.body.insertBefore(b,document.body.firstChild);
+  function upd(){b.style.display=navigator.onLine?"none":"block";}
+  window.addEventListener("online",upd);window.addEventListener("offline",upd);upd();
+})();
+</script>
 </body>
 </html>
