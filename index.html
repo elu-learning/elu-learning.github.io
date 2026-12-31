@@ -1654,5 +1654,43 @@ var PAYAPI="https://elu-paiement.netlify.app/.netlify/functions";
   window.addEventListener("online",upd);window.addEventListener("offline",upd);upd();
 })();
 </script>
+<script>
+/* Bouton « Installer l'application » (Android/Chrome) + aide pour iPhone et navigateurs intégrés */
+(function(){
+  var ua=navigator.userAgent||"";
+  var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+  if(standalone)return;
+  var KEY="elu-install-later",later=0;
+  try{later=+localStorage.getItem(KEY)||0;}catch(e){}
+  if(Date.now()<later)return;
+  var ios=/iphone|ipad|ipod/i.test(ua),inapp=/FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok/i.test(ua),dp=null,shown=false;
+  var box=document.createElement("div");
+  box.style.cssText="display:none;margin:14px 0;padding:14px;border:1px solid var(--line);border-left:6px solid var(--l);border-radius:12px;background:var(--surface)";
+  box.innerHTML='<b>Installer ELU sur votre téléphone</b>'+
+    '<p id="insT" class="small" style="margin:6px 0 10px"></p>'+
+    '<button id="insB" type="button" class="wa" style="border:0;width:100%;font:inherit;font-weight:700;cursor:pointer">Installer l’application</button>'+
+    '<button id="insL" type="button" style="margin-top:8px;width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer">Plus tard</button>';
+  var main=document.querySelector("main");
+  if(!main)return;
+  main.insertBefore(box,main.children[1]||null);
+  var T=document.getElementById("insT"),B=document.getElementById("insB"),L=document.getElementById("insL");
+  function show(text,button){T.textContent=text;B.style.display=button?"block":"none";box.style.display="block";shown=true;}
+  function hide(){box.style.display="none";shown=false;}
+  L.addEventListener("click",function(){try{localStorage.setItem(KEY,String(Date.now()+7*864e5));}catch(e){}hide();});
+  B.addEventListener("click",function(){
+    if(!dp)return;
+    dp.prompt();
+    dp.userChoice.then(function(){dp=null;hide();});
+  });
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault();dp=e;
+    if(!inapp)show("Ajoutez ELU à votre écran d’accueil : l’application s’ouvre comme les autres et fonctionne même avec une mauvaise connexion.",true);
+  });
+  window.addEventListener("appinstalled",hide);
+  if(inapp){show("Pour installer ELU, ouvrez ce lien dans Chrome : touchez le menu ⋮ puis « Ouvrir dans le navigateur ».",false);}
+  else if(ios){show("Sur iPhone : touchez le bouton Partager (le carré avec une flèche), puis « Sur l’écran d’accueil ».",false);}
+  else{setTimeout(function(){if(!shown&&/android/i.test(ua))show("Pour installer ELU : touchez le menu ⋮ de Chrome, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».",false);},4000);}
+})();
+</script>
 </body>
 </html>
